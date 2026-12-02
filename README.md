@@ -80,6 +80,13 @@ As duas páginas usam o CSS minificado do Bootstrap 5.3.8 via CDN. O arquivo
 `frontend/web/css/style.css` contém os estilos próprios do mapa interativo, e
 `frontend/web/css/watermark.css` contém a marca d'água temporária.
 
+## Protótipo mobile
+
+`frontend/mobile/` contém duas telas visuais em React Native/Expo baseadas nas
+páginas web. A [instrução de visualização](frontend/mobile/README.md) mostra
+como abrir o protótipo no Expo Snack. O mapa usa o OpenStreetMap; busca,
+filtros e envio de cadastro ainda não têm integração funcional.
+
 ## Estrutura do projeto
 
 ```text
@@ -90,6 +97,10 @@ ecomapa/
 │   ├── CONTRIBUTING.md
 │   └── CONTRIBUTORS.md
 ├── frontend/
+│   ├── mobile/
+│   │   ├── App.js
+│   │   ├── package.json
+│   │   └── README.md
 │   └── web/
 │       ├── .nojekyll
 │       ├── cadastro.html
