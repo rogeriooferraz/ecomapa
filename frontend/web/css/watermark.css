@@ -19,3 +19,7 @@
   position: fixed;
   z-index: 1;
 }
+
+.mapa-frame::after {
+  z-index: 1100;
+}

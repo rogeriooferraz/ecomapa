@@ -1,10 +1,11 @@
 # EcoMapa
 
-O **EcoMapa** é uma plataforma proposta para facilitar a localização de pontos
-públicos e privados de coleta de resíduos eletrônicos.
+O **EcoMapa** é uma plataforma proposta para facilitar a localização de
+pontos públicos e privados de coleta de resíduos eletro-eletrônicos.
 
-A iniciativa busca reunir informações sobre locais que recebem diferentes categorias de
-resíduos, como pilhas, baterias, lâmpadas, eletrônicos e eletrodomésticos.
+A iniciativa busca reunir informações sobre locais que recebem as diversas
+categorias de resíduos, como pilhas, baterias, lâmpadas, eletrônicos e
+eletrodomésticos.
 
 ## Contexto acadêmico
 
@@ -57,9 +58,14 @@ As categorias e opções de filtro devem refletir os dados informados pelos
 coletores cadastrados, evitando apresentar opções sem pontos de coleta
 correspondentes.
 
-A área do mapa utiliza a localização do usuário como referência, obtida pelo
-endereço cadastrado quando disponível ou por localização aproximada quando
-necessário.
+O protótipo exibe um mapa interativo centrado em Diadema, usando Leaflet e
+mosaicos do OpenStreetMap, sem chave de API. O código do mapa fica em
+`frontend/web/js/mapa.js`, e o crédito aos colaboradores do OpenStreetMap
+aparece no mapa.
+
+Nesta primeira etapa, o mapa não solicita a localização do usuário nem mostra
+os pontos de coleta cadastrados; essas integrações dependem de uma implementação
+posterior.
 
 ## Comportamento em telas menores
 
@@ -71,7 +77,7 @@ navegação.
 ## Arquivos de estilo
 
 As duas páginas usam o CSS minificado do Bootstrap 5.3.8 via CDN. O arquivo
-`frontend/web/css/style.css` contém os estilos próprios do mapa ilustrativo, e
+`frontend/web/css/style.css` contém os estilos próprios do mapa interativo, e
 `frontend/web/css/watermark.css` contém a marca d'água temporária.
 
 ## Estrutura do projeto
@@ -93,14 +99,15 @@ ecomapa/
 │       ├── images/
 │       ├── index.html
 │       ├── js/
+│       │   └── mapa.js
 │       └── site.webmanifest
 └── README.md
 ```
 
 `frontend/web/` é a raiz do site publicado. Os caminhos entre páginas, estilos e
 ícones são relativos a essa pasta. `docs/` reúne a documentação do projeto;
-`.gitignore` e `README.md` permanecem na raiz. `frontend/web/js/` está reservado
-para scripts futuros e contém `.gitkeep` para que o Git registre a pasta.
+`.gitignore` e `README.md` permanecem na raiz. `frontend/web/js/mapa.js`
+inicializa o mapa.
 
 ## Visualização local
 
@@ -111,7 +118,8 @@ python3 -m http.server 8000 --directory frontend/web
 ```
 
 Depois, abra `http://localhost:8000/`. Não é necessário instalar dependências
-para visualizar as páginas; o Bootstrap é carregado por CDN.
+para visualizar as páginas; Bootstrap e Leaflet são carregados por CDN, e os
+mosaicos do mapa vêm do OpenStreetMap.
 
 ## Publicação
 

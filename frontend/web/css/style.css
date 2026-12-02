@@ -1,4 +1,8 @@
-.mapa-frame iframe {
+.search-hint {
+  padding-left: .75rem;
+}
+
+.mapa-frame #mapa-diadema {
   display: block;
   width: 100%;
   height: clamp(560px, 75vh, 760px);
