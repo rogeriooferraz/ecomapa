@@ -20,7 +20,7 @@ jobs:
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
-          path: frontend
+          path: frontend/web
 
   deploy:
     needs: build

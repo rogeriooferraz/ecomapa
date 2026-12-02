@@ -3,15 +3,14 @@
 O **EcoMapa** é uma plataforma proposta para facilitar a localização de pontos
 públicos e privados de coleta de resíduos eletrônicos.
 
-A iniciativa busca reunir, em uma única experiência, informações sobre locais
-que recebem diferentes categorias de resíduos, como pilhas, baterias, lâmpadas,
-eletrônicos e eletrodomésticos.
+A iniciativa busca reunir informações sobre locais que recebem diferentes categorias de
+resíduos, como pilhas, baterias, lâmpadas, eletrônicos e eletrodomésticos.
 
 ## Contexto acadêmico
 
 O EcoMapa é desenvolvido como **Projeto Integrador** da turma de
 **Programação de Dispositivos Móveis — período vespertino**, do
-**IFSP - PRONATEC, Campus Diadema**.
+**IFSP Campus Diadema**.
 
 O projeto pretende aproximar a população de pontos de coleta e coletores,
 facilitando o descarte correto de resíduos eletrônicos e o acesso a informações
@@ -19,7 +18,7 @@ relevantes sobre os locais disponíveis.
 
 ## Proposta inicial
 
-A experiência prevista inclui:
+O escopo do projeto inclui:
 
 - localização de pontos de coleta próximos ao usuário;
 - busca por tipo de resíduo;
@@ -39,8 +38,7 @@ As orientações para participação no projeto estão em
 [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md).
 
 Cada integrante pode registrar sua participação em
-[`docs/CONTRIBUTORS.md`](docs/CONTRIBUTORS.md), informando apenas dados
-adequados para publicação no repositório.
+[`docs/CONTRIBUTORS.md`](docs/CONTRIBUTORS.md).
 
 ## Interface
 
@@ -73,8 +71,8 @@ navegação.
 ## Arquivos de estilo
 
 As duas páginas usam o CSS minificado do Bootstrap 5.3.8 via CDN. O arquivo
-`frontend/css/style.css` contém os estilos próprios do mapa ilustrativo, e
-`frontend/css/watermark.css` contém a marca d'água temporária.
+`frontend/web/css/style.css` contém os estilos próprios do mapa ilustrativo, e
+`frontend/web/css/watermark.css` contém a marca d'água temporária.
 
 ## Estrutura do projeto
 
@@ -86,21 +84,22 @@ ecomapa/
 │   ├── CONTRIBUTING.md
 │   └── CONTRIBUTORS.md
 ├── frontend/
-│   ├── .nojekyll
-│   ├── cadastro.html
-│   ├── css/
-│   ├── favicon.ico
-│   ├── favicon.svg
-│   ├── images/
-│   ├── index.html
-│   ├── js/
-│   └── site.webmanifest
+│   └── web/
+│       ├── .nojekyll
+│       ├── cadastro.html
+│       ├── css/
+│       ├── favicon.ico
+│       ├── favicon.svg
+│       ├── images/
+│       ├── index.html
+│       ├── js/
+│       └── site.webmanifest
 └── README.md
 ```
 
-`frontend/` é a raiz do site publicado. Os caminhos entre páginas, estilos e
+`frontend/web/` é a raiz do site publicado. Os caminhos entre páginas, estilos e
 ícones são relativos a essa pasta. `docs/` reúne a documentação do projeto;
-`.gitignore` e `README.md` permanecem na raiz. `frontend/js/` está reservado
+`.gitignore` e `README.md` permanecem na raiz. `frontend/web/js/` está reservado
 para scripts futuros e contém `.gitkeep` para que o Git registre a pasta.
 
 ## Visualização local
@@ -108,7 +107,7 @@ para scripts futuros e contém `.gitkeep` para que o Git registre a pasta.
 Na raiz do repositório, execute:
 
 ```sh
-python3 -m http.server 8000 --directory frontend
+python3 -m http.server 8000 --directory frontend/web
 ```
 
 Depois, abra `http://localhost:8000/`. Não é necessário instalar dependências
@@ -116,6 +115,6 @@ para visualizar as páginas; o Bootstrap é carregado por CDN.
 
 ## Publicação
 
-O workflow `.github/workflows/pages.yml` publica o conteúdo de `frontend/` no
+O workflow `.github/workflows/pages.yml` publica o conteúdo de `frontend/web/` no
 GitHub Pages quando há alterações na branch `main`. O domínio `ecomapa.app` está
 configurado nas opções do GitHub Pages.
