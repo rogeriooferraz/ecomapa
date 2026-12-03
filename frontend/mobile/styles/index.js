@@ -1,0 +1,108 @@
+import { StyleSheet } from "react-native";
+
+export const colors = {
+  background: "#f8f9fa",
+  green: "#198754",
+  text: "#212529",
+  secondary: "#6c757d",
+  border: "#dee2e6",
+};
+
+const styles = StyleSheet.create({
+  app: {
+    flex: 1,
+    backgroundColor: colors.background,
+  },
+  header: { padding: 16, gap: 12 },
+  headerRow: {
+    padding: 16,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
+  },
+  brandRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+  brandIcon: { width: 32, height: 32, borderRadius: 6 },
+  brand: { color: colors.green, fontSize: 24, fontWeight: "700" },
+  accountActions: { flexDirection: "row", gap: 8 },
+  content: { padding: 16, paddingTop: 4, gap: 12 },
+  label: { color: colors.text, fontSize: 16, fontWeight: "600" },
+  input: {
+    minHeight: 46,
+    padding: 12,
+    backgroundColor: "#fff",
+    borderWidth: 1,
+    borderColor: "#ced4da",
+    borderRadius: 6,
+    fontSize: 16,
+  },
+  textArea: { minHeight: 100, textAlignVertical: "top" },
+  field: { gap: 6 },
+  button: {
+    minHeight: 42,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    backgroundColor: colors.green,
+    borderRadius: 6,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  buttonText: {
+    color: "#fff",
+    fontSize: 16,
+    fontWeight: "600",
+    textAlign: "center",
+  },
+  buttonOutline: {
+    backgroundColor: "#fff",
+    borderWidth: 1,
+    borderColor: colors.green,
+  },
+  buttonOutlineText: { color: colors.green },
+  buttonMuted: { backgroundColor: colors.secondary },
+  hint: { color: colors.secondary, fontSize: 14 },
+  mapFrame: {
+    height: 350,
+    overflow: "hidden",
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 8,
+  },
+  mapNative: { flex: 0, height: 350 },
+  mapWeb: {
+    width: "100%",
+    height: "100%",
+    borderWidth: 0,
+    pointerEvents: "none",
+  },
+  sectionHeading: {
+    marginTop: 16,
+    flexDirection: "row",
+    alignItems: "flex-end",
+    justifyContent: "space-between",
+  },
+  eyebrow: { color: colors.green, fontSize: 16, fontWeight: "700" },
+  title: { color: colors.text, fontSize: 23, fontWeight: "600" },
+  pageTitle: { color: colors.text, fontSize: 32, fontWeight: "600" },
+  card: {
+    padding: 16,
+    gap: 12,
+    backgroundColor: "#fff",
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 8,
+  },
+  cardTitle: { color: colors.text, fontSize: 20, fontWeight: "600" },
+  body: { color: colors.text, fontSize: 16, lineHeight: 24 },
+  secondary: { color: colors.secondary, fontSize: 16, lineHeight: 24 },
+  option: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingVertical: 3,
+  },
+  link: { color: colors.green, fontSize: 16, fontWeight: "600" },
+  footer: { paddingVertical: 12, color: colors.secondary, fontSize: 14 },
+});
+
+export default styles;

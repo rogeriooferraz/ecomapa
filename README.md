@@ -99,7 +99,13 @@ ecomapa/
 ├── frontend/
 │   ├── mobile/
 │   │   ├── App.js
+│   │   ├── assets/
+│   │   │   └── icons/
+│   │   ├── components/
 │   │   ├── package.json
+│   │   ├── screens/
+│   │   ├── styles/
+│   │   │   └── index.js
 │   │   └── README.md
 │   └── web/
 │       ├── .nojekyll
