@@ -109,11 +109,12 @@ ecomapa/
 │   │   └── README.md
 │   └── web/
 │       ├── .nojekyll
+│       ├── assets/
+│       │   └── icons/
 │       ├── cadastro.html
 │       ├── css/
 │       ├── favicon.ico
 │       ├── favicon.svg
-│       ├── images/
 │       ├── index.html
 │       ├── js/
 │       │   └── mapa.js
@@ -125,6 +126,14 @@ ecomapa/
 ícones são relativos a essa pasta. `docs/` reúne a documentação do projeto;
 `.gitignore` e `README.md` permanecem na raiz. `frontend/web/js/mapa.js`
 inicializa o mapa.
+
+Em ambos os frontends, `assets/icons/` reúne os ícones de identidade visual.
+No site, `css/` e `js/` contêm arquivos com nomes minúsculos que
+descrevem sua função (`style.css`, `mapa.js`); os arquivos de favicon e o
+manifesto ficam na raiz publicada. No protótipo React Native, arquivos de
+componentes e telas usam `PascalCase` (`Map.js`, `Home.js`), e arquivos de estilo
+usam nomes minúsculos (`styles/index.js`). Diretórios e imagens usam nomes
+minúsculos em ambos. Respeite maiúsculas e minúsculas nos caminhos.
 
 ## Visualização local
 

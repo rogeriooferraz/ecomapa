@@ -10,7 +10,7 @@ são os mesmos textos de exemplo da página web, sem dados de coletores reais.
 - `App.js`: seleciona uma das duas telas.
 - `screens/`: conteúdo das telas de mapa e cadastro.
 - `components/`: mapa e elementos visuais usados pelas duas telas.
-- `assets/icons/`: ícones do EcoMapa copiados de `frontend/web/images/icons/`.
+- `assets/icons/`: ícones do EcoMapa copiados de `frontend/web/assets/icons/`.
 - `styles/index.js`: estilos compartilhados.
 
 Para acompanhar o código, comece por `App.js`: ele mostra a tela inicial ou
