@@ -1,52 +1,74 @@
 # Como contribuir
 
-O EcoMapa é desenvolvido de forma colaborativa. Para manter o repositório
-organizado e facilitar a revisão das contribuições:
+O EcoMapa é desenvolvido de forma colaborativa. Faça alterações pontuais,
+relacionadas a um único objetivo, para facilitar a revisão.
 
-- faça alterações pontuais e relacionadas a um único objetivo;
-- evite misturar mudanças independentes no mesmo commit ou Pull Request;
-- mantenha os arquivos claros, organizados e consistentes com o restante do
-  projeto;
-- use nomes claros para branches, commits e arquivos;
-- revise as alterações antes de enviá-las;
-- documente mudanças que afetem o conteúdo, a organização ou o uso do projeto;
-- prefira Pull Requests pequenos e objetivos, sempre que possível.
+## Registre sua participação
 
-## Fluxo recomendado
+Ao começar a colaborar, adicione seu nome de usuário público ao arquivo
+[`CONTRIBUTORS.md`](CONTRIBUTORS.md), se concordar em aparecer na lista.
+Mantenha a lista em ordem alfabética, sem diferenciar letras maiúsculas de
+minúsculas. Não registre nomes completos, áreas de atuação ou tarefas nesse
+arquivo.
+
+## Prepare a contribuição
 
 1. Atualize sua cópia do repositório.
-2. Crie uma branch para a tarefa.
-3. Faça as alterações necessárias.
-4. Revise o que foi modificado.
-5. Registre a alteração em um commit claro e objetivo.
-6. Abra um Pull Request para revisão.
+2. Escolha uma tarefa com um objetivo claro.
+3. Crie uma branch com um nome que descreva a tarefa, como
+   `interface/filtros-laterais`.
 
-Exemplo de nome de branch:
+## Faça a alteração
+
+- Use nomes claros para os arquivos e mantenha o conteúdo organizado e
+  consistente com o projeto.
+- Use português do Brasil nos textos de interface, na documentação e nos
+  comentários escritos pela equipe. Preserve nomes de API, identificadores de
+  código e textos de terceiros quando a tradução alterar seu significado.
+- Atualize a documentação quando a mudança afetar o conteúdo, a organização
+  ou o uso do projeto.
+- Não inclua outros dados pessoais ou informações sensíveis no repositório.
+
+## Revise a alteração
+
+Antes de preparar o commit, confira se a mudança atende ao objetivo, se os
+arquivos e textos seguem as regras acima e se não há alterações sem relação
+com a tarefa. Execute as verificações pertinentes e examine o diff completo.
+
+## Escreva a mensagem de commit
+
+Escreva a mensagem em português do Brasil. No assunto, use um verbo
+estritamente na 3ª pessoa do singular do presente do indicativo (ex.:
+`Adiciona`, `Corrige`, `Remove`, `Altera`, `Substitui`, `Atualiza`,
+`Refatora`). Use frase normal, com até 50 caracteres, sem prefixo de
+tipo/escopo e sem ponto final.
+
+Separe o assunto do corpo com uma linha em branco. No corpo, explique o que
+mudou e por quê, com linhas de até 72 caracteres. Mantenha cada commit
+coerente; não misture mudanças independentes. Esta convenção vale para novos
+commits e não exige reescrever o histórico existente.
+
+Exemplo de mensagem antes do trailer gerado por `--signoff`:
 
 ```text
-interface/filtros-laterais
+Adiciona protótipo mobile
+
+Cria duas telas para orientar a equipe de design. Reproduz o mapa e os
+textos do site sem integração funcional.
 ```
 
-Exemplo de mensagem de commit:
+Ao sugerir uma mensagem, examine primeiro o diff preparado no índice. Se não
+houver alterações preparadas, examine o diretório de trabalho, incluindo
+arquivos novos. Se ele também estiver limpo, examine `git show HEAD`.
 
-```text
-Move filtros para a barra lateral
-```
+## Crie o commit
 
-## Antes de enviar uma alteração
+Adicione somente os arquivos da mudança e use `git commit --signoff` para
+gerar o trailer `Signed-off-by` com a identidade configurada no Git. Não
+escreva esse trailer manualmente. Confira a mensagem final e o trailer com
+`git show -s --format=full HEAD`. Um commit não autoriza a implantação.
 
-Verifique se:
+## Compartilhe a contribuição
 
-- a alteração atende ao objetivo proposto;
-- os textos estão em Português do Brasil;
-- não foram incluídos arquivos ou mudanças sem relação com a tarefa;
-- a documentação relacionada foi atualizada, quando necessário;
-- informações pessoais ou sensíveis não foram adicionadas ao repositório.
-
-## Registro de participação
-
-Ao começar a colaborar, adicione seu nome ao arquivo
-[`CONTRIBUTORS.md`](CONTRIBUTORS.md).
-
-As áreas de atuação podem mudar durante o projeto. O registro deve refletir a
-participação de cada integrante de forma simples e objetiva.
+Quando pertinente, abra um Pull Request pequeno e objetivo para revisão.
+Não reúna mudanças independentes no mesmo Pull Request.
