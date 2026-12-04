@@ -3,6 +3,7 @@ import { StatusBar } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import Home from './screens/Home';
 import Registration from './screens/Registration';
+import Watermark from './components/Watermark';
 import styles, { colors } from './styles';
 
 export default function App() {
@@ -19,6 +20,7 @@ export default function App() {
         {screen === 'registration' && (
           <Registration goHome={() => setScreen('home')} />
         )}
+        {screen === 'registration' && <Watermark />}
       </SafeAreaView>
     </SafeAreaProvider>
   );

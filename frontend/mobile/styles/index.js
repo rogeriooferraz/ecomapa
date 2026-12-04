@@ -13,6 +13,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.background,
   },
+  scroll: { flex: 1 },
   header: { padding: 16, gap: 12 },
   headerRow: {
     padding: 16,
@@ -74,6 +75,24 @@ const styles = StyleSheet.create({
     height: "100%",
     borderWidth: 0,
     pointerEvents: "none",
+  },
+  watermarkOverlay: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    alignItems: "center",
+    justifyContent: "center",
+    zIndex: 1,
+    elevation: 1,
+  },
+  watermarkText: {
+    color: "rgba(25, 135, 84, 0.3)",
+    fontSize: 24,
+    fontWeight: "700",
+    letterSpacing: 2,
+    textTransform: "uppercase",
+    transform: [{ rotate: "-35deg" }],
   },
   sectionHeading: {
     marginTop: 16,

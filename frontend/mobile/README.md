@@ -18,6 +18,9 @@ a tela de cadastro. Cada tela monta seus elementos com componentes básicos
 do React Native. `components/Controls.js` reúne os botões, campos e opções
 repetidos; apenas os botões com `onPress` navegam. O mapa fica em
 `components/Map.js` porque usa HTML tanto no navegador quanto no celular.
+O HTML do mapa mostra o aviso “App em construção” sobre o mapa;
+`App.js` usa `components/Watermark.js` para mostrar o mesmo aviso na tela de cadastro.
+Ambos permitem interagir com a tela normalmente.
 
 Os três pontos fictícios ficam em `screens/Home.js`. As quatro categorias
 aparecem diretamente nas duas telas para facilitar a revisão visual.

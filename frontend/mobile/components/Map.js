@@ -12,10 +12,25 @@ const mapHtml = `
 <head>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <style>html, body, #mapa { width: 100%; height: 100%; margin: 0; }</style>
+  <style>
+    html, body, #mapa { width: 100%; height: 100%; margin: 0; }
+    #watermark {
+      position: fixed;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%) rotate(-35deg);
+      z-index: 1100;
+      color: rgba(25, 135, 84, .3);
+      font: 700 24px system-ui, sans-serif;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+  </style>
 </head>
 <body>
   <div id="mapa"></div>
+  <div id="watermark">App em construção</div>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
     const centroDiadema = ${JSON.stringify(centroDiadema)};

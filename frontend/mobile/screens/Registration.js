@@ -11,7 +11,7 @@ export default function Registration({ goHome }) {
         <Brand />
         <Button outline onPress={goHome}>Voltar ao mapa</Button>
       </View>
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
         <Text style={styles.eyebrow}>Ponto de coleta</Text>
         <Text style={styles.pageTitle}>Cadastro de coletor</Text>
         <Text style={styles.secondary}>Muito obrigado por fazer parte do EcoMapa.</Text>
