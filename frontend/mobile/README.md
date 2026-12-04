@@ -35,22 +35,18 @@ quando esse código existir.
 
 ## Ver no Expo Snack
 
-1. Abra [snack.expo.dev](https://snack.expo.dev/) e selecione o SDK 58 na barra
-   inferior. Confira essa versão também ao abrir um Snack já salvo: ele pode
-   continuar configurado para o SDK 56. Para compartilhar um projeto salvo
-   nessa versão, acrescente `&sdkVersion=58.0.0` ao endereço se ele já tiver
-   `?platform=ios`, por exemplo.
-2. Copie `App.js`, `styles/index.js`, as duas telas em `screens/`, os arquivos
-   de `components/` e `assets/icons/logo.png`, preservando os caminhos.
-   Se estiver atualizando um Snack anterior, remova `data.js`, `mockData.js`,
-   `sampleData.js`, `screens.js`, `map.js`, `Map.native.js`, `Map.web.js` e
-   `styles.js` da raiz.
-3. Em **Dependencies**, adicione `react-native-webview` (versão 14.0.1),
-   `react-native-safe-area-context` (versão ~5.11.1), `@expo/vector-icons`
-   (versão ^15.0.2) e `expo-font` (versão ~58.0.12). Se o Snack listar
-   `@expo/vector-icons/MaterialCommunityIcons`, remova essa entrada: ela é
-   um caminho de importação da biblioteca, não outro pacote.
-4. Confira as opções Web, Android e iOS. No celular, use o Expo Go.
+1. Abra o Snack já salvo para este protótipo em
+   [snack.expo.dev](https://snack.expo.dev/) e confira se ele usa o SDK 58.
+   Um Snack antigo pode continuar configurado para o SDK 56.
+2. Copie `App.js`, `package.json`, `styles/index.js`, as duas telas em
+   `screens/`, os arquivos de `components/` e `assets/icons/logo.png`,
+   preservando os caminhos. Cole o conteúdo do `package.json` local no editor
+   `package.json` do Snack.
+3. Confira as opções Web, Android e iOS. No celular, use o Expo Go.
+
+Depois de salvar e recarregar o Snack, a lista de dependências em `package.json`
+pode mudar automaticamente, pois o ambiente já inclui alguns pacotes como,
+por exemplo: `expo`, `react` e `react-native`.
 
 O mapa usa o mesmo Leaflet e os mesmos blocos do OpenStreetMap do site,
 centrados em Diadema. Em `components/Map.js`, o navegador usa um `iframe`;
