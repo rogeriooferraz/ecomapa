@@ -31,6 +31,19 @@ arquivo.
 
 ## Revise a alteração
 
+Mantenha testes representativos junto ao código público. Para o backend,
+use `backend/tests/test_<assunto>.py` e funções `test_<comportamento>` do
+pytest; para componentes mobile funcionais, use `*.test.js` perto do
+componente. Cubra contratos, regras puras e limites críticos de publicação
+com dados sintéticos. Os testes públicos devem ser pequenos e repetíveis,
+sem rede ou credenciais por padrão. A suíte privada `ecomapa-validation`
+organiza os testes independentes e mais amplos por recurso, integração e
+regressão em `tests/features/<recurso>/`.
+
+Execute os testes públicos pertinentes e relate o que ainda depende de um
+serviço Flask/PostgreSQL ou de um dispositivo. Uma verificação estática do
+OpenAPI não comprova a execução da API.
+
 Antes de preparar o commit, confira se a mudança atende ao objetivo, se os
 arquivos e textos seguem as regras acima e se não há alterações sem relação
 com a tarefa. Execute as verificações pertinentes e examine o diff completo.

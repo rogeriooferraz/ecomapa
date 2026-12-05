@@ -1,0 +1,522 @@
+openapi: 3.1.0
+info:
+  title: EcoMapa API
+  version: 1.0.0
+  description: >-
+    Revisão v1.0.0 para o MVP mobile. As consultas públicas contêm apenas
+    pontos aprovados. A revisão é feita por comando operacional, sem endpoint
+    HTTP. Nas rotas públicas, a ausência de API-Version seleciona v1;
+    API-Version: 1 seleciona a mesma versão. Outros valores explícitos
+    retornam 400 antes de processar a solicitação. Verificações de saúde e
+    preflight CORS não usam essa negociação. Este contrato não indica que
+    o serviço já esteja em execução.
+servers:
+  - url: https://api.ecomapa.app
+paths:
+  /categorias:
+    parameters:
+      - $ref: '#/components/parameters/ApiVersion'
+    get:
+      operationId: listarCategorias
+      summary: Lista categorias disponíveis
+      description: Retorna categorias estáveis; uma categoria pode não ter pontos aprovados.
+      responses:
+        '200':
+          description: Categorias em ordem de nome
+          headers:
+            Vary:
+              $ref: '#/components/headers/ApiVersionVary'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Category'
+              example:
+                - slug: eletrodomesticos
+                  nome: Eletrodomésticos
+                - slug: eletronicos
+                  nome: Eletrônicos
+                - slug: lampadas
+                  nome: Lâmpadas
+                - slug: pilhas
+                  nome: Pilhas e baterias
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /pontos:
+    parameters:
+      - $ref: '#/components/parameters/ApiVersion'
+    get:
+      operationId: listarPontos
+      summary: Lista pontos aprovados
+      description: >-
+        Filtra pelo slug exato. Resultados ordenados por id crescente.
+        Slug desconhecido retorna 400. Categoria válida sem resultados
+        retorna itens vazios. Pontos pendentes e rejeitados não aparecem.
+        A paginação aceita somente páginas de 1 a 100.
+      parameters:
+        - name: categoria
+          in: query
+          schema:
+            $ref: '#/components/schemas/CategorySlug'
+          description: Slug ASCII exato; omitir para incluir todas as categorias.
+        - name: pagina
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 1
+        - name: tamanho
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+      responses:
+        '200':
+          description: Página de pontos aprovados
+          headers:
+            Vary:
+              $ref: '#/components/headers/ApiVersionVary'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PointPage'
+              example:
+                itens:
+                  - id: 101
+                    nome: Ponto Demonstrativo A
+                    endereco: Endereço fictício A, Diadema
+                    categorias: [pilhas, eletronicos]
+                    remunerado: false
+                    latitude: -23.686
+                    longitude: -46.623
+                    telefone: '(00) 0000-0000'
+                    site: https://example.invalid
+                    horario: Segunda a sexta, 8h às 17h
+                    detalhes_residuos: Apenas dados de demonstração
+                pagina: 1
+                tamanho: 20
+                total: 1
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+    post:
+      operationId: cadastrarPonto
+      summary: Envia um ponto para análise
+      description: >-
+        Envio anônimo. O servidor define pendente; status, id, dados de revisão
+        e coordenadas não são aceitos do cliente. Nome e endereço duplicados
+        de um ponto já aprovado retornam 409; duplicatas pendentes recebem
+        a mesma confirmação genérica e são resolvidas na revisão. A pessoa
+        confirma a autorização para publicar os dados informados após revisão.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PointSubmission'
+            example:
+              nome: Coletor Fictício A
+              endereco: Endereço de teste, Diadema
+              categorias: [pilhas]
+              telefone: '(00) 0000-0000'
+              site: https://example.invalid
+              horario: Segunda a sexta, 8h às 17h
+              remunerado: false
+              detalhes_residuos: Apenas pilhas de teste
+              confirmacao_publicacao: true
+      responses:
+        '202':
+          description: Recebido para análise; não publicado
+          headers:
+            Vary:
+              $ref: '#/components/headers/ApiVersionVary'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubmissionReceipt'
+              example:
+                status: pendente
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '415':
+          $ref: '#/components/responses/BadMediaType'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /pontos/{id}:
+    parameters:
+      - $ref: '#/components/parameters/ApiVersion'
+    get:
+      operationId: obterPonto
+      summary: Consulta um ponto aprovado
+      description: >-
+        IDs inexistentes, pendentes e rejeitados retornam o mesmo erro 404.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 9007199254740991
+      responses:
+        '200':
+          description: Ponto aprovado
+          headers:
+            Vary:
+              $ref: '#/components/headers/ApiVersionVary'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicPoint'
+              examples:
+                completo:
+                  value:
+                    id: 101
+                    nome: Ponto Demonstrativo A
+                    endereco: Endereço fictício A, Diadema
+                    categorias: [pilhas, eletronicos]
+                    remunerado: false
+                    latitude: -23.686
+                    longitude: -46.623
+                    telefone: '(00) 0000-0000'
+                    site: https://example.invalid
+                    horario: Segunda a sexta, 8h às 17h
+                    detalhes_residuos: Apenas dados de demonstração
+                parcial:
+                  value:
+                    id: 103
+                    nome: Ponto Demonstrativo B
+                    endereco: Endereço fictício B, Diadema
+                    categorias: [lampadas, eletrodomesticos]
+                    remunerado: true
+                    latitude: null
+                    longitude: null
+                    telefone: null
+                    site: null
+                    horario: null
+                    detalhes_residuos: null
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+components:
+  headers:
+    ApiVersionVary:
+      description: >-
+        Inclui API-Version na chave de cache, inclusive quando a solicitação
+        omite o cabeçalho e usa a versão padrão.
+      schema:
+        type: string
+        example: API-Version
+  parameters:
+    ApiVersion:
+      name: API-Version
+      in: header
+      required: false
+      description: >-
+        Versão do contrato HTTP. Ausente ou igual a 1 seleciona v1.
+        Qualquer outro valor explícito, inclusive uma lista de versões,
+        retorna 400 com codigo versao_nao_aceita. Não é autenticação.
+      schema:
+        type: string
+        enum: ['1']
+        default: '1'
+  schemas:
+    CategorySlug:
+      type: string
+      enum: [pilhas, lampadas, eletronicos, eletrodomesticos]
+    Category:
+      type: object
+      additionalProperties: false
+      required: [slug, nome]
+      properties:
+        slug:
+          $ref: '#/components/schemas/CategorySlug'
+        nome:
+          type: string
+          minLength: 1
+    PublicPoint:
+      type: object
+      additionalProperties: false
+      required: [id, nome, endereco, categorias, remunerado, latitude, longitude, telefone, site, horario, detalhes_residuos]
+      oneOf:
+        - properties:
+            latitude: {type: number}
+            longitude: {type: number}
+        - properties:
+            latitude: {type: 'null'}
+            longitude: {type: 'null'}
+      properties:
+        id:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        nome:
+          type: string
+          minLength: 1
+          maxLength: 120
+          pattern: '^[^\u0000-\u001F\u007F-\u009F]*(?![\s\S])'
+        endereco:
+          type: string
+          minLength: 1
+          maxLength: 300
+          pattern: '^[^\u0000-\u001F\u007F-\u009F]*(?![\s\S])'
+        categorias:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/CategorySlug'
+        remunerado:
+          type: [boolean, 'null']
+        latitude:
+          type: [number, 'null']
+          minimum: -90
+          maximum: 90
+        longitude:
+          type: [number, 'null']
+          minimum: -180
+          maximum: 180
+        telefone:
+          type: [string, 'null']
+          maxLength: 30
+          pattern: '^[^\u0000-\u001F\u007F-\u009F]*(?![\s\S])'
+        site:
+          type: [string, 'null']
+          maxLength: 2048
+          format: uri
+          pattern: '^https://[^/@?#\s]+(?:[/?#][^\u0000-\u001F\u007F-\u009F]*)?(?![\s\S])'
+        horario:
+          type: [string, 'null']
+          maxLength: 200
+          pattern: '^[^\u0000-\u001F\u007F-\u009F]*(?![\s\S])'
+        detalhes_residuos:
+          type: [string, 'null']
+          maxLength: 500
+          pattern: '^[^\u0000-\u001F\u007F-\u009F]*(?![\s\S])'
+    PointPage:
+      type: object
+      additionalProperties: false
+      required: [itens, pagina, tamanho, total]
+      properties:
+        itens:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublicPoint'
+        pagina:
+          type: integer
+          minimum: 1
+          maximum: 100
+        tamanho:
+          type: integer
+          minimum: 1
+          maximum: 50
+        total:
+          type: integer
+          minimum: 0
+    PointSubmission:
+      type: object
+      additionalProperties: false
+      required: [nome, endereco, categorias, confirmacao_publicacao]
+      properties:
+        nome:
+          type: string
+          minLength: 2
+          maxLength: 120
+          pattern: '^[^\u0000-\u001F\u007F-\u009F]*(?![\s\S])'
+        endereco:
+          type: string
+          minLength: 5
+          maxLength: 300
+          pattern: '^[^\u0000-\u001F\u007F-\u009F]*(?![\s\S])'
+        categorias:
+          type: array
+          minItems: 1
+          maxItems: 4
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/CategorySlug'
+        telefone:
+          type: string
+          maxLength: 30
+          pattern: '^[^\u0000-\u001F\u007F-\u009F]*(?![\s\S])'
+        site:
+          type: string
+          maxLength: 2048
+          format: uri
+          pattern: '^https://[^/@?#\s]+(?:[/?#][^\u0000-\u001F\u007F-\u009F]*)?(?![\s\S])'
+        horario:
+          type: string
+          maxLength: 200
+          pattern: '^[^\u0000-\u001F\u007F-\u009F]*(?![\s\S])'
+        remunerado:
+          type: boolean
+        detalhes_residuos:
+          type: string
+          maxLength: 500
+          pattern: '^[^\u0000-\u001F\u007F-\u009F]*(?![\s\S])'
+        confirmacao_publicacao:
+          type: boolean
+          const: true
+          description: >-
+            Confirma que a pessoa está autorizada a enviar os dados para
+            eventual publicação após revisão. Não substitui a verificação
+            manual de endereço e contatos.
+    SubmissionReceipt:
+      type: object
+      additionalProperties: false
+      required: [status]
+      properties:
+        status:
+          type: string
+          const: pendente
+    ApiError:
+      type: object
+      additionalProperties: false
+      required: [erro]
+      properties:
+        erro:
+          type: object
+          additionalProperties: false
+          required: [codigo, mensagem]
+          properties:
+            codigo:
+              type: string
+              enum: [requisicao_invalida, versao_nao_aceita, tipo_nao_aceito, corpo_muito_grande, validacao, duplicado, limite_excedido, nao_encontrado, erro_interno]
+            mensagem:
+              type: string
+              maxLength: 200
+              pattern: '^[^\u0000-\u001F\u007F-\u009F]*(?![\s\S])'
+            campos:
+              type: object
+              propertyNames:
+                enum: [nome, endereco, categorias, telefone, site, horario, remunerado, detalhes_residuos, confirmacao_publicacao]
+              additionalProperties:
+                type: string
+                maxLength: 200
+                pattern: '^[^\u0000-\u001F\u007F-\u009F]*(?![\s\S])'
+  responses:
+    BadRequest:
+      description: Parâmetro, JSON ou versão da API inválidos
+      headers:
+        Vary:
+          $ref: '#/components/headers/ApiVersionVary'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+          examples:
+            requisicao:
+              value:
+                erro: {codigo: requisicao_invalida, mensagem: Requisição inválida.}
+            versao:
+              value:
+                erro: {codigo: versao_nao_aceita, mensagem: Versão da API não aceita.}
+    BadMediaType:
+      description: Tipo de conteúdo não aceito
+      headers:
+        Vary:
+          $ref: '#/components/headers/ApiVersionVary'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+          example:
+            erro: {codigo: tipo_nao_aceito, mensagem: Envie dados em JSON.}
+    TooLarge:
+      description: Corpo maior que 16 KiB
+      headers:
+        Vary:
+          $ref: '#/components/headers/ApiVersionVary'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+          example:
+            erro: {codigo: corpo_muito_grande, mensagem: Envio muito grande.}
+    ValidationError:
+      description: Campos inválidos
+      headers:
+        Vary:
+          $ref: '#/components/headers/ApiVersionVary'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+          example:
+            erro:
+              codigo: validacao
+              mensagem: Verifique os dados informados.
+              campos: {nome: Informe um nome válido.}
+    Conflict:
+      description: Ponto já aprovado com mesmo nome e endereço
+      headers:
+        Vary:
+          $ref: '#/components/headers/ApiVersionVary'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+          example:
+            erro: {codigo: duplicado, mensagem: Esse ponto já foi enviado.}
+    RateLimited:
+      description: Limite de requisições excedido
+      headers:
+        Vary:
+          $ref: '#/components/headers/ApiVersionVary'
+        Retry-After:
+          description: Segundos mínimos antes de tentar novamente.
+          schema:
+            type: integer
+            minimum: 1
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+          example:
+            erro: {codigo: limite_excedido, mensagem: Tente novamente mais tarde.}
+    NotFound:
+      description: Ponto não encontrado ou não publicado
+      headers:
+        Vary:
+          $ref: '#/components/headers/ApiVersionVary'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+          example:
+            erro: {codigo: nao_encontrado, mensagem: Ponto não encontrado.}
+    ServerError:
+      description: Falha interna sem detalhes sensíveis
+      headers:
+        Vary:
+          $ref: '#/components/headers/ApiVersionVary'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+          example:
+            erro: {codigo: erro_interno, mensagem: Serviço temporariamente indisponível.}

@@ -33,6 +33,13 @@ O escopo do projeto inclui:
 
 O escopo poderá ser ajustado conforme a evolução do projeto.
 
+O contrato estático da API mobile v1.0.0 está em
+[`backend/`](backend/README.md). Ainda não há serviço Flask ou banco de
+dados implementado neste repositório.
+A origem pública planejada no contrato é `https://api.ecomapa.app`.
+As rotas usam `API-Version: 1` ou assumem v1 quando o cabeçalho é omitido;
+isso não indica que o endereço esteja ativo.
+
 ## Colaboração
 
 As orientações para participação no projeto estão em

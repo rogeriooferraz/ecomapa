@@ -1,0 +1,137 @@
+# Contrato da API EcoMapa
+
+A revisão `v1.0.0` está em [`openapi.yaml`](openapi.yaml). Este diretório
+contém somente o contrato e a verificação estática nesta etapa. Os exemplos
+sintéticos para testes ficam no repositório privado `ecomapa-validation`.
+Ainda não há API, banco de dados, revisão operacional ou ambiente implantado.
+
+## Escopo da revisão
+
+A origem pública planejada é `https://api.ecomapa.app`, sem `/v1` no caminho.
+As rotas públicas aceitam `API-Version: 1`; a ausência do cabeçalho também
+seleciona v1. Qualquer outro valor explícito retorna `400` com
+`versao_nao_aceita`, antes do processamento da solicitação. Respostas dessas
+rotas incluem `Vary: API-Version`, inclusive quando o cabeçalho é omitido.
+Verificações de saúde e preflight CORS não fazem parte desse contrato de
+versão. O domínio ainda não indica uma API ativa.
+O padrão v1 serve como contingência para clientes que não consigam enviar o
+cabeçalho. Clientes do aplicativo devem enviar `API-Version: 1` quando
+possível. A API não consegue distinguir uma omissão intencional de um
+cabeçalho perdido por erro do cliente ou do proxy. Clientes que também
+suportem v1 podem usar esse fallback com as regras de v1; operações que
+exigirem uma versão futura não devem depender desse padrão.
+`GET /categorias` retorna categorias estáveis.
+`GET /pontos` retorna um objeto com `itens`, `pagina`, `tamanho` e `total`.
+`GET /pontos/{id}` retorna apenas um ponto aprovado. O filtro `categoria`
+usa o slug exato, sem acentos. A lista é ordenada por `id` crescente; a
+paginação começa em 1, aceita páginas até 100, usa 20 itens por padrão e
+aceita até 50 itens por página. `total` conta todos os aprovados que atendem
+ao filtro antes da paginação. IDs públicos são inteiros positivos limitados
+ao intervalo seguro do JavaScript. Um ID pendente ou rejeitado é
+indistinguível de um ID inexistente pela API pública.
+
+As categorias são `pilhas`, `lampadas`, `eletronicos` e
+`eletrodomesticos`. Os nomes exibidos vêm de `GET /categorias`. A resposta
+de ponto contém sempre todos os campos definidos, com `null` para detalhes
+ausentes. Latitude e longitude são nulas juntas ou números válidos juntas.
+`remunerado` nulo significa informação não confirmada; o filtro dessa
+característica fica no cliente mobile. Campos de contato são publicados
+somente após verificação e aprovação explícita pelo operador.
+
+`POST /pontos` recebe nome, endereço, pelo menos uma categoria e
+`confirmacao_publicacao: true`. A interface deve explicar que os dados
+informados poderão ser publicados após análise e exigir a confirmação
+explícita de quem tem autorização para enviá-los. Os demais campos do
+esquema são opcionais. Não recebe ID, status, coordenadas nem campos de
+revisão. A resposta `202` contém apenas `pendente`, sem identificar ou
+repetir a submissão. O servidor rejeita campos desconhecidos, texto
+vazio após remoção de espaços laterais, caracteres de controle, URLs que
+não usam HTTPS ou contêm credenciais e pares de nome/endereço já aprovados,
+comparados sem diferença de maiúsculas ou espaços repetidos. Duplicatas
+pendentes recebem a mesma confirmação `202` e são
+identificadas para revisão interna, sem revelar a existência da submissão
+anterior. Um registro rejeitado pode ser enviado novamente. A implementação
+fará a normalização e a proteção contra corrida no PostgreSQL. Deve analisar
+URLs com um parser e rejeitar usuário/senha na autoridade; `format: uri` no
+OpenAPI não valida a sintaxe por si só. O servidor nunca buscará o `site`
+enviado; a interface deve tratar o endereço como link externo não confiável
+e escapar todo texto exibido.
+
+O corpo de envio tem limite de 16 KiB. Para o ambiente de desenvolvimento,
+usar como configuração inicial 120 leituras por minuto e 5 envios por hora
+por origem, além de tetos agregados de 20 leituras e 1 envio por segundo.
+Aplicar e verificar os limites no proxy e na aplicação para todas as rotas
+públicas; distinguir o IP real somente por proxies confiáveis. Ajustes
+exigem medição e registro no runbook. `429` inclui `Retry-After` em segundos.
+O proxy e o servidor WSGI devem encerrar requisições após 15 e 10 segundos,
+respectivamente; cada consulta SQL deve ter limite de 3 segundos. `422`
+traz mensagens seguras em
+português para campos conhecidos; nenhuma mensagem incorpora dados enviados,
+erros de banco, detalhes de infraestrutura ou segredos. JSON malformado ou
+parâmetros inválidos retornam `400`. Logs e saídas do comando de revisão
+devem escapar ou omitir dados não confiáveis. CORS não substitui autenticação
+ou controle de abuso.
+
+## Revisão restrita
+
+A interface de revisão será um comando local do backend, executado somente
+por operadores individualmente autenticados e autorizados no ambiente de
+desenvolvimento. Conta compartilhada sem trilha confiável da identidade
+individual não permite revisão. Não há endpoint HTTP de revisão nem login de
+usuários no MVP. O comando deverá
+listar submissões pendentes sem expor dados em logs públicos, aceitar uma
+decisão explícita de aprovar ou rejeitar por ID e exigir motivo para rejeição.
+Apenas `pendente` pode mudar para `aprovado` ou `rejeitado`. A aplicação
+registrará em transação o ID, a identidade individual autenticada e sua
+origem confiável, a decisão, o motivo e o instante UTC. Aprovar exige
+verificação manual de endereço e contatos publicáveis. A infraestrutura
+restringirá a execução
+do comando; não haverá parâmetro para escolher livremente a identidade.
+Uma sessão de serviço só pode executar a revisão por um invocador autenticado
+que propague uma identidade verificável. Acesso não autorizado e decisões
+sem identidade verificável devem falhar e gerar evento de segurança sem
+expor os dados do ponto. A implementação e o comando concreto pertencem às
+próximas etapas.
+
+Exemplos sintéticos de transição: o ID `102` começa como `pendente` e,
+depois de uma decisão autorizada de aprovação, passa a `aprovado` e pode
+aparecer nas consultas públicas; o ID `105` começa como `pendente` e,
+depois de rejeição com motivo, passa a `rejeitado` e permanece invisível.
+Repetir qualquer decisão sobre esses IDs deve falhar sem alterar o registro
+ou criar uma segunda auditoria de transição. ID inexistente também falha.
+
+Submissões pendentes sem decisão serão revistas para remoção após 180 dias;
+rejeitadas, após 90 dias. Aprovadas permanecem enquanto verificadas. A
+rotina de retenção e o procedimento de retirada de um ponto devem ser
+implementados antes de produção; esta revisão de contrato não os executa.
+Não usar dados reais nos exemplos ou nos testes.
+
+## Compatibilidade e acesso
+
+`v1.0.0` fixa caminhos, nomes, formatos e semântica. Adições opcionais que
+não alterem o significado podem usar revisão menor. Remoção, mudança de
+tipo, obrigatoriedade ou comportamento exige nova versão principal e
+coordenação com o cliente e a validação. `info.version` registra a revisão
+do documento; `API-Version` seleciona a versão principal da API em execução.
+Durante a coexistência com versões futuras, omitir o cabeçalho continua a
+selecionar v1; o padrão não muda silenciosamente para v2.
+
+O aplicativo nativo receberá a base HTTPS de desenvolvimento por configuração
+não sensível; não deve usar `localhost` do dispositivo. O endereço de
+desenvolvimento será escolhido separadamente no repositório de infraestrutura
+antes da ativação; ele não representa a origem pública planejada
+`https://api.ecomapa.app`. CORS permanece desativado para o aplicativo
+nativo; origens Web específicas poderão ser configuradas apenas para
+desenvolvimento, sem curinga. A revisão operacional é acessível somente por
+sessão autorizada no
+host. Timeouts, limites e HTTPS serão registrados e verificados no plano de
+implantação antes de expor o serviço.
+
+Os exemplos embutidos no OpenAPI são inventados e não representam
+estabelecimentos reais. Valide o contrato com
+`python3 backend/check_contract.py` na raiz do aplicativo, após instalar
+`backend/requirements-contract.txt`. Execute também `python3 -m pytest -q backend/tests`. A suíte pública
+pequena confere os exemplos e algumas fronteiras de publicação. Os testes
+detalhados por recurso, integração e regressão ficam em
+`ecomapa-validation`. Estas verificações são estáticas; não comprovam
+backend ou persistência.
