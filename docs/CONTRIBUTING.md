@@ -56,10 +56,20 @@ estritamente na 3ª pessoa do singular do presente do indicativo (ex.:
 `Refatora`). Use frase normal, com até 50 caracteres, sem prefixo de
 tipo/escopo e sem ponto final.
 
+Identifique no assunto a mudança principal e seu alvo, para que o histórico
+seja compreensível sem abrir o diff. Nomeie o artefato, comportamento ou área
+afetada quando o alvo puder ficar ambíguo: prefira `Esclarece regras de
+commit` a `Esclarece regras`. Deixe detalhes e motivos no corpo.
+
 Separe o assunto do corpo com uma linha em branco. No corpo, explique o que
 mudou e por quê, com linhas de até 72 caracteres. Mantenha cada commit
 coerente; não misture mudanças independentes. Esta convenção vale para novos
 commits e não exige reescrever o histórico existente.
+
+Use um parágrafo para cada assunto distinto no corpo da mensagem, com uma
+linha em branco entre parágrafos. Evite frases evidentes como "inclui
+documentação e testes"; cite documentos ou testes específicos somente
+quando explicarem uma mudança ou decisão relevante.
 
 Exemplo de mensagem antes do trailer gerado por `--signoff`:
 
