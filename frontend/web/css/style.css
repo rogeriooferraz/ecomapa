@@ -1,5 +1,5 @@
 .search-hint {
-  padding-left: .75rem;
+  padding-left: 0.75rem;
 }
 
 .mapa-frame #mapa-diadema {
@@ -9,6 +9,31 @@
   border: 0;
 }
 
+.avaliacao-estrelas {
+  display: inline-block;
+  position: relative;
+  color: #adb5bd;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.avaliacao-estrelas::before {
+  content: "★★★★★";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--preenchimento, 0%);
+  overflow: hidden;
+  color: #946200;
+  white-space: nowrap;
+}
+
+.detalhes-conteudo p:last-child {
+  margin-bottom: 0 !important;
+}
+
 @media (min-width: 768px) {
-  .account-actions { width: auto !important; }
+  .account-actions {
+    width: auto !important;
+  }
 }

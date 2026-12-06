@@ -1,15 +1,15 @@
 /* Temporary watermark while the site is in development. */
-.mapa-frame::after,
+.mapa-frame #mapa-diadema::after,
 .cadastro-page::after {
   content: "Site em construção";
   position: absolute;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%) rotate(-35deg);
-  color: rgba(25, 135, 84, .3);
+  color: rgba(25, 135, 84, 0.3);
   font-size: clamp(1.5rem, 4vw, 3.75rem);
   font-weight: 700;
-  letter-spacing: .08em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   white-space: nowrap;
   pointer-events: none;
@@ -20,6 +20,10 @@
   z-index: 1;
 }
 
-.mapa-frame::after {
-  z-index: 1100;
+.mapa-frame #mapa-diadema::after {
+  z-index: 650;
+}
+
+.mapa-frame #mapa-diadema.popup-aberto::after {
+  display: none;
 }

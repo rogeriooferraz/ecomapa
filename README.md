@@ -70,9 +70,15 @@ mosaicos do OpenStreetMap, sem chave de API. O código do mapa fica em
 `frontend/web/js/mapa.js`, e o crédito aos colaboradores do OpenStreetMap
 aparece no mapa.
 
-Nesta primeira etapa, o mapa não solicita a localização do usuário nem mostra
-os pontos de coleta cadastrados; essas integrações dependem de uma implementação
-posterior.
+Nesta demonstração, a página mostra três pontos de coleta inteiramente
+fictícios. Dois aparecem no mapa e na lista; o terceiro, sem coordenadas,
+aparece apenas na lista. Os detalhes incluem categorias, contato quando
+disponível e três estados de avaliação: nota, ainda sem avaliações e resumo
+indisponível. As estrelas são calculadas de `avaliacao.media`.
+
+Os dados vêm de `frontend/web/js/pontos-demo.js`. Não há consulta à API nem
+localização do usuário, e os pontos não representam locais de coleta reais.
+Busca, filtros e acesso à conta continuam desativados nesta demonstração.
 
 ## Comportamento em telas menores
 
@@ -124,15 +130,19 @@ ecomapa/
 │       ├── favicon.svg
 │       ├── index.html
 │       ├── js/
-│       │   └── mapa.js
-│       └── site.webmanifest
+│       │   ├── mapa.js
+│       │   ├── modelo-pontos.js
+│       │   └── pontos-demo.js
+│       ├── site.webmanifest
+│       └── tests/
+│           └── mapa-web.test.js
 └── README.md
 ```
 
 `frontend/web/` é a raiz do site publicado. Os caminhos entre páginas, estilos e
 ícones são relativos a essa pasta. `docs/` reúne a documentação do projeto;
 `.gitignore` e `README.md` permanecem na raiz. `frontend/web/js/mapa.js`
-inicializa o mapa.
+inicializa o mapa e renderiza os mesmos pontos na lista.
 
 Em ambos os frontends, `assets/icons/` reúne os ícones de identidade visual.
 No site, `css/` e `js/` contêm arquivos com nomes minúsculos que
@@ -153,6 +163,9 @@ python3 -m http.server 8000 --directory frontend/web
 Depois, abra `http://localhost:8000/`. Não é necessário instalar dependências
 para visualizar as páginas; Bootstrap e Leaflet são carregados por CDN, e os
 mosaicos do mapa vêm do OpenStreetMap.
+
+As regras de coordenadas e resumo de avaliação podem ser verificadas com
+`node --test frontend/web/tests/mapa-web.test.js`.
 
 ## Publicação
 
