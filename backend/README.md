@@ -32,18 +32,58 @@ indistinguível de um ID inexistente pela API pública.
 
 As categorias são `pilhas`, `lampadas`, `eletronicos` e
 `eletrodomesticos`. Os nomes exibidos vêm de `GET /categorias`. A resposta
-de ponto contém sempre todos os campos definidos, com `null` para detalhes
+de ponto contém os campos obrigatórios definidos, com `null` para detalhes
 ausentes. Latitude e longitude são nulas juntas ou números válidos juntas.
 `remunerado` nulo significa informação não confirmada; o filtro dessa
 característica fica no cliente mobile. Campos de contato são publicados
 somente após verificação e aprovação explícita pelo operador.
 
+`PublicPoint.avaliacao` é um resumo opcional e somente de leitura. Quando
+presente, `media` é uma média calculada pelo servidor entre 1 e 5, e `total`
+é a quantidade de avaliações de contas autenticadas aprovadas para
+publicação. Um ponto sem avaliações aprovadas, com o fluxo ativo, retorna
+`{"media": null, "total": 0}`. Enquanto o fluxo de avaliação não estiver
+ativo, o servidor omite `avaliacao`. O cliente deriva as estrelas de `media`
+e apresenta uma descrição textual acessível; o contrato não envia símbolos
+de estrelas. Os exemplos são fictícios e não comprovam avaliações reais.
+
+## Avaliações de usuários
+
+`GET /pontos/{id}/avaliacoes` lista apenas avaliações aprovadas de um ponto
+publicado, sem identidade de conta. `POST /pontos/{id}/avaliacoes` recebe
+`nota` inteira de 1 a 5 e `comentario` opcional de até 1.000 caracteres de
+uma conta autenticada. A resposta `202` confirma somente o estado
+`pendente`; a nota e o texto ficam ocultos até moderação. Uma conta pode ter
+uma avaliação pendente ou publicada por ponto; outra tentativa recebe `409`.
+Avaliações rejeitadas podem ser reenviadas, sujeitas a limite de abuso.
+O servidor associa a submissão ao sujeito da conta autenticada, sem aceitar
+autor, status, média ou contagem informados pelo cliente.
+
+O envio usa `Authorization: Bearer <token-de-acesso>` sobre HTTPS. O backend
+deve validar emissor, público, prazo e sujeito de um token de acesso emitido
+pelo provedor de identidade aprovado; token de ID não serve como autorização
+para a API. O provedor, as regras de criação e recuperação de contas, o fluxo
+mobile de login e a política de bloqueio precisam ser definidos antes da
+implementação. O aplicativo EcoMapa não oferece cadastro ou login de contas
+em seu contrato HTTP atual. Quando usar OAuth/OIDC no cliente mobile, seguir
+o fluxo de código com PKCE e navegador externo; não embutir credenciais no
+app. O backend nunca registra tokens em logs.
+
+A moderação de avaliações usará um comando operacional restrito e auditável,
+separado da moderação dos pontos. Somente notas e textos aprovados entram na
+listagem pública e no cálculo da média; retirada ou rejeição posterior deve
+recalcular `media` e `total`. Antes da ativação, definir regras de elegibilidade,
+detecção de abuso, exclusão/retirada de avaliações e retenção de dados da
+conta. Texto de usuário é não confiável: validar, moderar e renderizar como
+texto, sem inserir HTML. As rotas de avaliação não estão implementadas nem
+implantadas nesta revisão estática.
+
 `POST /pontos` recebe nome, endereço, pelo menos uma categoria e
 `confirmacao_publicacao: true`. A interface deve explicar que os dados
 informados poderão ser publicados após análise e exigir a confirmação
 explícita de quem tem autorização para enviá-los. Os demais campos do
-esquema são opcionais. Não recebe ID, status, coordenadas nem campos de
-revisão. A resposta `202` contém apenas `pendente`, sem identificar ou
+esquema são opcionais. Não recebe ID, status, coordenadas, revisão nem
+`avaliacao`. A resposta `202` contém apenas `pendente`, sem identificar ou
 repetir a submissão. O servidor rejeita campos desconhecidos, texto
 vazio após remoção de espaços laterais, caracteres de controle, URLs que
 não usam HTTPS ou contêm credenciais e pares de nome/endereço já aprovados,
@@ -57,7 +97,8 @@ OpenAPI não valida a sintaxe por si só. O servidor nunca buscará o `site`
 enviado; a interface deve tratar o endereço como link externo não confiável
 e escapar todo texto exibido.
 
-O corpo de envio tem limite de 16 KiB. Para o ambiente de desenvolvimento,
+Os corpos de `POST /pontos` e `POST /pontos/{id}/avaliacoes` têm limite de
+16 KiB. Para o ambiente de desenvolvimento,
 usar como configuração inicial 120 leituras por minuto e 5 envios por hora
 por origem, além de tetos agregados de 20 leituras e 1 envio por segundo.
 Aplicar e verificar os limites no proxy e na aplicação para todas as rotas
@@ -77,8 +118,8 @@ ou controle de abuso.
 A interface de revisão será um comando local do backend, executado somente
 por operadores individualmente autenticados e autorizados no ambiente de
 desenvolvimento. Conta compartilhada sem trilha confiável da identidade
-individual não permite revisão. Não há endpoint HTTP de revisão nem login de
-usuários no MVP. O comando deverá
+individual não permite revisão. Não há endpoint HTTP de moderação nem
+cadastro ou login de contas gerenciado pela API EcoMapa. O comando deverá
 listar submissões pendentes sem expor dados em logs públicos, aceitar uma
 decisão explícita de aprovar ou rejeitar por ID e exigir motivo para rejeição.
 Apenas `pendente` pode mudar para `aprovado` ou `rejeitado`. A aplicação
@@ -113,6 +154,8 @@ não alterem o significado podem usar revisão menor. Remoção, mudança de
 tipo, obrigatoriedade ou comportamento exige nova versão principal e
 coordenação com o cliente e a validação. `info.version` registra a revisão
 do documento; `API-Version` seleciona a versão principal da API em execução.
+Como ainda não houve implantação, esta alteração mantém `info.version` em
+`1.0.0` e a seleção de API em v1.
 Durante a coexistência com versões futuras, omitir o cabeçalho continua a
 selecionar v1; o padrão não muda silenciosamente para v2.
 
@@ -120,12 +163,13 @@ O aplicativo nativo receberá a base HTTPS de desenvolvimento por configuração
 não sensível; não deve usar `localhost` do dispositivo. O endereço de
 desenvolvimento será escolhido separadamente no repositório de infraestrutura
 antes da ativação; ele não representa a origem pública planejada
-`https://api.ecomapa.app`. CORS permanece desativado para o aplicativo
-nativo; origens Web específicas poderão ser configuradas apenas para
-desenvolvimento, sem curinga. A revisão operacional é acessível somente por
-sessão autorizada no
-host. Timeouts, limites e HTTPS serão registrados e verificados no plano de
-implantação antes de expor o serviço.
+`https://api.ecomapa.app`. CORS não se aplica ao aplicativo nativo; origens
+Web específicas poderão ser configuradas para desenvolvimento, sem curinga.
+O preflight deve permitir `API-Version`, `Content-Type` para envios JSON e,
+na rota de avaliação, `Authorization` para essas origens. A revisão
+operacional é acessível somente por sessão autorizada no host. Timeouts,
+limites e HTTPS serão registrados e verificados no plano de implantação antes
+de expor o serviço.
 
 Os exemplos embutidos no OpenAPI são inventados e não representam
 estabelecimentos reais. Valide o contrato com

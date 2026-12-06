@@ -4,8 +4,9 @@ info:
   version: 1.0.0
   description: >-
     Revisão v1.0.0 para o MVP mobile. As consultas públicas contêm apenas
-    pontos aprovados. A revisão é feita por comando operacional, sem endpoint
-    HTTP. Nas rotas públicas, a ausência de API-Version seleciona v1;
+    pontos e avaliações aprovados. A moderação é feita por comando operacional,
+    sem endpoint HTTP. O envio de avaliações exige conta autenticada.
+    Nas rotas públicas, a ausência de API-Version seleciona v1;
     API-Version: 1 seleciona a mesma versão. Outros valores explícitos
     retornam 400 antes de processar a solicitação. Verificações de saúde e
     preflight CORS não usam essa negociação. Este contrato não indica que
@@ -101,9 +102,22 @@ paths:
                     site: https://example.invalid
                     horario: Segunda a sexta, 8h às 17h
                     detalhes_residuos: Apenas dados de demonstração
+                    avaliacao: {media: 4.5, total: 12}
+                  - id: 103
+                    nome: Ponto Demonstrativo B
+                    endereco: Endereço fictício B, Diadema
+                    categorias: [lampadas, eletrodomesticos]
+                    remunerado: true
+                    latitude: null
+                    longitude: null
+                    telefone: null
+                    site: null
+                    horario: null
+                    detalhes_residuos: null
+                    avaliacao: {media: null, total: 0}
                 pagina: 1
                 tamanho: 20
-                total: 1
+                total: 2
         '400':
           $ref: '#/components/responses/BadRequest'
         '500':
@@ -114,8 +128,9 @@ paths:
       operationId: cadastrarPonto
       summary: Envia um ponto para análise
       description: >-
-        Envio anônimo. O servidor define pendente; status, id, dados de revisão
-        e coordenadas não são aceitos do cliente. Nome e endereço duplicados
+        Envio anônimo. O servidor define pendente; status, id, dados de revisão,
+        coordenadas e o campo avaliacao não são aceitos do cliente.
+        Nome e endereço duplicados
         de um ponto já aprovado retornam 409; duplicatas pendentes recebem
         a mesma confirmação genérica e são resolvidas na revisão. A pessoa
         confirma a autorização para publicar os dados informados após revisão.
@@ -201,6 +216,7 @@ paths:
                     site: https://example.invalid
                     horario: Segunda a sexta, 8h às 17h
                     detalhes_residuos: Apenas dados de demonstração
+                    avaliacao: {media: 4.5, total: 12}
                 parcial:
                   value:
                     id: 103
@@ -208,6 +224,20 @@ paths:
                     endereco: Endereço fictício B, Diadema
                     categorias: [lampadas, eletrodomesticos]
                     remunerado: true
+                    latitude: null
+                    longitude: null
+                    telefone: null
+                    site: null
+                    horario: null
+                    detalhes_residuos: null
+                    avaliacao: {media: null, total: 0}
+                sem_resumo:
+                  value:
+                    id: 104
+                    nome: Ponto Demonstrativo C
+                    endereco: Endereço fictício C, Diadema
+                    categorias: [pilhas]
+                    remunerado: null
                     latitude: null
                     longitude: null
                     telefone: null
@@ -222,7 +252,123 @@ paths:
           $ref: '#/components/responses/ServerError'
         '429':
           $ref: '#/components/responses/RateLimited'
+  /pontos/{id}/avaliacoes:
+    parameters:
+      - $ref: '#/components/parameters/ApiVersion'
+    get:
+      operationId: listarAvaliacoes
+      summary: Lista avaliações publicadas de um ponto aprovado
+      description: >-
+        Somente avaliações aprovadas aparecem. IDs de pontos inexistentes,
+        pendentes e rejeitados retornam o mesmo 404. Não expõe dados da conta.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer, minimum: 1, maximum: 9007199254740991}
+        - name: pagina
+          in: query
+          schema: {type: integer, minimum: 1, maximum: 100, default: 1}
+        - name: tamanho
+          in: query
+          schema: {type: integer, minimum: 1, maximum: 50, default: 20}
+      responses:
+        '200':
+          description: Página de avaliações aprovadas, por id decrescente
+          headers:
+            Vary:
+              $ref: '#/components/headers/ApiVersionVary'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReviewPage'
+              example:
+                itens:
+                  - id: 502
+                    nota: 5
+                    comentario: Avaliação fictícia para demonstrar o contrato.
+                  - id: 501
+                    nota: 4
+                    comentario: null
+                pagina: 1
+                tamanho: 2
+                total: 12
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    post:
+      operationId: enviarAvaliacao
+      summary: Envia uma avaliação para moderação
+      description: >-
+        Exige token de acesso de uma conta autenticada. O servidor associa a
+        avaliação ao sujeito autenticado e define status pendente. Aceita uma
+        avaliação pendente ou publicada por conta e ponto; outra recebe 409.
+        Contas bloqueadas recebem 403. Nenhum texto ou nota é publicado antes
+        da moderação. O cliente não controla id, autor, status ou média.
+      security:
+        - UserAccessToken: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer, minimum: 1, maximum: 9007199254740991}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewSubmission'
+            example:
+              nota: 5
+              comentario: Avaliação fictícia para demonstrar o contrato.
+      responses:
+        '202':
+          description: Avaliação recebida para moderação, sem publicação
+          headers:
+            Vary:
+              $ref: '#/components/headers/ApiVersionVary'
+            Cache-Control:
+              schema: {type: string, const: no-store}
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReviewReceipt'
+              example:
+                status: pendente
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/ReviewConflict'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '415':
+          $ref: '#/components/responses/BadMediaType'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/ServerError'
 components:
+  securitySchemes:
+    UserAccessToken:
+      type: http
+      scheme: bearer
+      description: >-
+        Token de acesso de conta, emitido pelo provedor de identidade aprovado.
+        O backend valida emissor, público, validade e sujeito; token de ID não
+        substitui token de acesso. O provedor ainda precisa ser selecionado.
   headers:
     ApiVersionVary:
       description: >-
@@ -317,6 +463,99 @@ components:
           type: [string, 'null']
           maxLength: 500
           pattern: '^[^\u0000-\u001F\u007F-\u009F]*(?![\s\S])'
+        avaliacao:
+          $ref: '#/components/schemas/RatingSummary'
+          readOnly: true
+          description: >-
+            Resumo somente de leitura, calculado de avaliações de contas
+            autenticadas aprovadas para publicação. Ausente enquanto esse
+            fluxo não está ativo; media nula e total zero indicam ponto sem
+            avaliações aprovadas quando o fluxo está ativo.
+    RatingSummary:
+      type: object
+      additionalProperties: false
+      required: [media, total]
+      properties:
+        media:
+          type: [number, 'null']
+          minimum: 1
+          maximum: 5
+          description: Média calculada pelo servidor, de 1 a 5 quando total é positivo.
+        total:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+          description: Quantidade de avaliações consideradas na média.
+      oneOf:
+        - properties:
+            media: {type: 'null'}
+            total: {const: 0}
+        - properties:
+            media: {type: number, minimum: 1, maximum: 5}
+            total: {type: integer, minimum: 1}
+    PublicReview:
+      type: object
+      additionalProperties: false
+      required: [id, nota, comentario]
+      properties:
+        id:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        nota:
+          type: integer
+          minimum: 1
+          maximum: 5
+        comentario:
+          type: [string, 'null']
+          minLength: 1
+          maxLength: 1000
+          pattern: '^(?=.*\S)[^\u0000-\u001F\u007F-\u009F]*(?![\s\S])'
+          description: Texto aprovado para publicação; nunca inclui dados da conta.
+    ReviewPage:
+      type: object
+      additionalProperties: false
+      required: [itens, pagina, tamanho, total]
+      properties:
+        itens:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublicReview'
+        pagina:
+          type: integer
+          minimum: 1
+          maximum: 100
+        tamanho:
+          type: integer
+          minimum: 1
+          maximum: 50
+        total:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+    ReviewSubmission:
+      type: object
+      additionalProperties: false
+      required: [nota]
+      properties:
+        nota:
+          type: integer
+          minimum: 1
+          maximum: 5
+        comentario:
+          type: string
+          minLength: 1
+          maxLength: 1000
+          pattern: '^(?=.*\S)[^\u0000-\u001F\u007F-\u009F]*(?![\s\S])'
+          description: Texto opcional; o servidor remove espaços laterais e rejeita texto vazio.
+    ReviewReceipt:
+      type: object
+      additionalProperties: false
+      required: [status]
+      properties:
+        status:
+          type: string
+          const: pendente
     PointPage:
       type: object
       additionalProperties: false
@@ -405,7 +644,7 @@ components:
           properties:
             codigo:
               type: string
-              enum: [requisicao_invalida, versao_nao_aceita, tipo_nao_aceito, corpo_muito_grande, validacao, duplicado, limite_excedido, nao_encontrado, erro_interno]
+              enum: [requisicao_invalida, versao_nao_aceita, tipo_nao_aceito, corpo_muito_grande, validacao, duplicado, avaliacao_existente, autenticacao_necessaria, acesso_negado, limite_excedido, nao_encontrado, erro_interno]
             mensagem:
               type: string
               maxLength: 200
@@ -413,7 +652,7 @@ components:
             campos:
               type: object
               propertyNames:
-                enum: [nome, endereco, categorias, telefone, site, horario, remunerado, detalhes_residuos, confirmacao_publicacao]
+                enum: [nome, endereco, categorias, telefone, site, horario, remunerado, detalhes_residuos, confirmacao_publicacao, nota, comentario]
               additionalProperties:
                 type: string
                 maxLength: 200
@@ -482,6 +721,49 @@ components:
             $ref: '#/components/schemas/ApiError'
           example:
             erro: {codigo: duplicado, mensagem: Esse ponto já foi enviado.}
+    ReviewConflict:
+      description: A conta já tem avaliação pendente ou publicada para o ponto
+      headers:
+        Vary:
+          $ref: '#/components/headers/ApiVersionVary'
+        Cache-Control:
+          schema: {type: string, const: no-store}
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+          example:
+            erro: {codigo: avaliacao_existente, mensagem: Você já avaliou este ponto.}
+    Unauthenticated:
+      description: Token de acesso ausente ou inválido
+      headers:
+        Vary:
+          $ref: '#/components/headers/ApiVersionVary'
+        Cache-Control:
+          schema: {type: string, const: no-store}
+        WWW-Authenticate:
+          schema:
+            type: string
+            example: 'Bearer realm="ecomapa"'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+          example:
+            erro: {codigo: autenticacao_necessaria, mensagem: Entre na sua conta para avaliar.}
+    Forbidden:
+      description: Conta autenticada sem permissão para avaliar
+      headers:
+        Vary:
+          $ref: '#/components/headers/ApiVersionVary'
+        Cache-Control:
+          schema: {type: string, const: no-store}
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+          example:
+            erro: {codigo: acesso_negado, mensagem: Esta conta não pode avaliar agora.}
     RateLimited:
       description: Limite de requisições excedido
       headers:

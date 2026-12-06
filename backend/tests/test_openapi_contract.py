@@ -36,6 +36,7 @@ def test_envio_rejeita_campos_controlados_pelo_servidor(spec):
         "id": 9,
         "latitude": -23.68,
         "revisor": "qualquer pessoa",
+        "avaliacao": {"media": 5, "total": 1},
     }.items():
         assert not submitted.is_valid({**request, field: value})
 
@@ -85,6 +86,29 @@ def test_ponto_publico_exige_coordenadas_em_par(spec):
     assert not published.is_valid({**point, "id": 9007199254740992})
 
 
+def test_avaliacao_publica_valida_media_e_total(spec):
+    point = deepcopy(
+        spec["paths"]["/pontos/{id}"]["get"]["responses"]["200"]["content"][
+            "application/json"
+        ]["examples"]["completo"]["value"]
+    )
+    published = validator(spec, "PublicPoint")
+    published.validate(point)
+    published.validate({**point, "avaliacao": {"media": None, "total": 0}})
+    without_summary = {key: value for key, value in point.items() if key != "avaliacao"}
+    published.validate(without_summary)
+    for summary in (
+        {"media": 0.9, "total": 1},
+        {"media": 5.1, "total": 1},
+        {"media": 4.5, "total": 0},
+        {"media": None, "total": 1},
+        {"media": 4.5, "total": -1},
+        {"media": 4.5, "total": 1.5},
+        {"media": 4.5, "total": 1, "estrelas": "★★★★★"},
+    ):
+        assert not published.is_valid({**point, "avaliacao": summary})
+
+
 def test_pagina_publica_exige_site_https(spec):
     page = deepcopy(
         spec["paths"]["/pontos"]["get"]["responses"]["200"]["content"][
@@ -97,3 +121,36 @@ def test_pagina_publica_exige_site_https(spec):
     assert not published_page.is_valid(page)
     page["itens"][0]["site"] = "https://user:secret@example.invalid"
     assert not published_page.is_valid(page)
+
+
+def test_avaliacao_de_usuario_exige_conta_e_nao_aceita_controle_do_cliente(spec):
+    route = spec["paths"]["/pontos/{id}/avaliacoes"]
+    assert "security" not in route["get"]
+    assert route["post"]["security"] == [{"UserAccessToken": []}]
+    assert {"401", "403", "409"} <= set(route["post"]["responses"])
+
+    submitted = validator(spec, "ReviewSubmission")
+    submitted.validate({"nota": 5})
+    submitted.validate({"nota": 4, "comentario": "Atendimento adequado."})
+    for body in (
+        {"nota": 0},
+        {"nota": 6},
+        {"nota": 4.5},
+        {"nota": 5, "comentario": "Texto\nindevido"},
+        {"nota": 5, "comentario": "   "},
+        {"nota": 5, "status": "aprovado"},
+        {"nota": 5, "autor_id": 12},
+        {"nota": 5, "avaliacao": {"media": 5, "total": 1}},
+    ):
+        assert not submitted.is_valid(body)
+
+
+def test_avaliacoes_publicas_nao_expoem_conta(spec):
+    review = spec["paths"]["/pontos/{id}/avaliacoes"]["get"]["responses"][
+        "200"
+    ]["content"]["application/json"]["example"]["itens"][0]
+    published = validator(spec, "PublicReview")
+    published.validate(review)
+    assert not published.is_valid({**review, "autor_id": 12})
+    assert not published.is_valid({**review, "status": "pendente"})
+    assert not published.is_valid({**review, "comentario": "   "})
