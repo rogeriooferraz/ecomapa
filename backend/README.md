@@ -8,15 +8,36 @@ Ainda não há API, banco de dados, revisão operacional ou ambiente implantado.
 ## Escopo da revisão
 
 A origem pública planejada é `https://api.ecomapa.app`, sem `/v1` no caminho.
-As rotas públicas aceitam `API-Version: 1`; a ausência do cabeçalho também
-seleciona v1. Qualquer outro valor explícito retorna `400` com
-`versao_nao_aceita`, antes do processamento da solicitação. Respostas dessas
-rotas incluem `Vary: API-Version`, inclusive quando o cabeçalho é omitido.
-Verificações de saúde e preflight CORS não fazem parte desse contrato de
-versão. O domínio ainda não indica uma API ativa.
+O domínio ainda não indica uma API ativa.
+
+## Versão nas requisições
+
+Todas as rotas `GET` e `POST` deste contrato usam o cabeçalho de requisição
+`API-Version`. Envie `API-Version: 1` sempre que possível; não coloque a
+versão na URL nem no corpo JSON.
+
+| Requisição | Cabeçalhos da requisição |
+| --- | --- |
+| `GET /categorias`, `GET /pontos`, `GET /pontos/{id}`, `GET /pontos/{id}/avaliacoes` | `API-Version: 1` recomendado; não exige autenticação. |
+| `POST /pontos` | `API-Version: 1` recomendado; `Content-Type: application/json` obrigatório. |
+| `POST /pontos/{id}/avaliacoes` | `API-Version: 1` recomendado; `Content-Type: application/json` e `Authorization: Bearer <token-de-acesso>` obrigatórios. |
+
+Em qualquer uma dessas requisições, omitir `API-Version` seleciona v1 e
+mantém as mesmas regras de corpo, autenticação e moderação. Um valor
+explícito diferente de `1` retorna `400` com `versao_nao_aceita` antes
+do processamento, inclusive nos envios. As respostas da API incluem
+`Vary: API-Version` mesmo quando a requisição omite o cabeçalho.
+Verificações de saúde e preflight CORS não selecionam versão.
+
+Para uma página Web em outra origem, o backend e o proxy devem permitir o
+preflight `OPTIONS` da origem aprovada com `API-Version` e, nos envios JSON,
+`Content-Type`; o envio de avaliação também usa `Authorization`. Se o
+preflight falhar, a requisição não chega à API. Não repita automaticamente
+um `POST` sem o cabeçalho após uma falha de rede ambígua: a primeira
+tentativa pode ter sido recebida.
+
 O padrão v1 serve como contingência para clientes que não consigam enviar o
-cabeçalho. Clientes do aplicativo devem enviar `API-Version: 1` quando
-possível. A API não consegue distinguir uma omissão intencional de um
+cabeçalho. A API não consegue distinguir uma omissão intencional de um
 cabeçalho perdido por erro do cliente ou do proxy. Clientes que também
 suportem v1 podem usar esse fallback com as regras de v1; operações que
 exigirem uma versão futura não devem depender desse padrão.

@@ -6,10 +6,11 @@ info:
     Revisão v1.0.0 para o MVP mobile. As consultas públicas contêm apenas
     pontos e avaliações aprovados. A moderação é feita por comando operacional,
     sem endpoint HTTP. O envio de avaliações exige conta autenticada.
-    Nas rotas públicas, a ausência de API-Version seleciona v1;
-    API-Version: 1 seleciona a mesma versão. Outros valores explícitos
-    retornam 400 antes de processar a solicitação. Verificações de saúde e
-    preflight CORS não usam essa negociação. Este contrato não indica que
+    Nas rotas GET e POST deste contrato, API-Version: 1 seleciona v1;
+    a ausência do cabeçalho também seleciona v1. Outros valores explícitos
+    retornam 400 antes de processar a solicitação. A versão não vai no
+    caminho nem no corpo. Verificações de saúde e preflight CORS não usam
+    essa negociação. Este contrato não indica que
     o serviço já esteja em execução.
 servers:
   - url: https://api.ecomapa.app
@@ -383,9 +384,10 @@ components:
       in: header
       required: false
       description: >-
-        Versão do contrato HTTP. Ausente ou igual a 1 seleciona v1.
-        Qualquer outro valor explícito, inclusive uma lista de versões,
-        retorna 400 com codigo versao_nao_aceita. Não é autenticação.
+        Versão do contrato HTTP para GET e POST. Ausente ou igual a 1
+        seleciona v1. Qualquer outro valor explícito, inclusive uma lista
+        de versões, retorna 400 com codigo versao_nao_aceita antes de
+        processar a solicitação. Não é autenticação.
       schema:
         type: string
         enum: ['1']
