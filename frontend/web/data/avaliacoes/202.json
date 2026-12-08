@@ -1,0 +1,17 @@
+{
+  "itens": [
+    {
+      "id": 20202,
+      "nota": 4,
+      "comentario": "Consegui entregar pilhas e lâmpadas."
+    },
+    {
+      "id": 20201,
+      "nota": 5,
+      "comentario": "Local organizado e atendimento simples."
+    }
+  ],
+  "pagina": 1,
+  "tamanho": 20,
+  "total": 2
+}

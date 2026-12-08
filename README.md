@@ -1,7 +1,7 @@
 # EcoMapa
 
 O **EcoMapa** é uma plataforma proposta para facilitar a localização de
-pontos públicos e privados de coleta de resíduos eletro-eletrônicos.
+EcoPontos públicos e privados para resíduos eletro-eletrônicos.
 
 A iniciativa busca reunir informações sobre locais que recebem as diversas
 categorias de resíduos, como pilhas, baterias, lâmpadas, eletrônicos e
@@ -13,7 +13,7 @@ O EcoMapa é desenvolvido como **Projeto Integrador** da turma de
 **Programação de Dispositivos Móveis — período vespertino**, do
 **IFSP Campus Diadema**.
 
-O projeto pretende aproximar a população de pontos de coleta e coletores,
+O projeto pretende aproximar a população de EcoPontos e coletores,
 facilitando o descarte correto de resíduos eletrônicos e o acesso a informações
 relevantes sobre os locais disponíveis.
 
@@ -21,15 +21,15 @@ relevantes sobre os locais disponíveis.
 
 O escopo do projeto inclui:
 
-- localização de pontos de coleta próximos ao usuário;
+- localização de EcoPontos próximos ao usuário;
 - busca por tipo de resíduo;
 - identificação de categorias a partir dos dados dos coletores;
 - filtros gerados a partir das informações disponíveis;
 - informações sobre pontos públicos e privados;
 - consulta a dados de contato e atendimento;
 - cadastro de usuários e coletores;
-- cadastro e validação de pontos de coleta;
-- tela de cadastro de pontos de coleta.
+- cadastro e validação de EcoPontos;
+- tela de cadastro de EcoPontos.
 
 O escopo poderá ser ajustado conforme a evolução do projeto.
 
@@ -58,11 +58,11 @@ mapa conforme o espaço disponível em cada tela.
 
 A busca é orientada pelo resíduo que o usuário deseja descartar. Termos mais
 específicos, como `geladeira`, podem ser associados à categoria correspondente,
-como `Eletrodomésticos`, e usados para destacar pontos de coleta que informem
+como `Eletrodomésticos`, e usados para destacar EcoPontos que informem
 atendimento especializado para esse tipo de item.
 
 As categorias e opções de filtro devem refletir os dados informados pelos
-coletores cadastrados, evitando apresentar opções sem pontos de coleta
+coletores cadastrados, evitando apresentar opções sem EcoPontos
 correspondentes.
 
 O protótipo exibe um mapa interativo centrado em Diadema, usando Leaflet e
@@ -70,33 +70,76 @@ mosaicos do OpenStreetMap, sem chave de API. O código do mapa fica em
 `frontend/web/js/mapa.js`, e o crédito aos colaboradores do OpenStreetMap
 aparece no mapa.
 
-Nesta demonstração, a página mostra três pontos de coleta inteiramente
-fictícios. Dois aparecem no mapa e na lista; o terceiro, sem coordenadas,
-aparece apenas na lista. Os detalhes incluem categorias, contato quando
-disponível e três estados de avaliação: nota, ainda sem avaliações e resumo
-indisponível. As estrelas são calculadas de `avaliacao.media`.
+Nesta demonstração, a página mostra seis EcoPontos inteiramente fictícios.
+Cinco aparecem no mapa; todos aparecem em cartões logo abaixo dele.
+Um EcoPonto sem coordenadas aparece apenas nos cartões. Os balões compactos
+exibem nome, tempo de mercado, avaliação e categorias. O convite `Mais informações`
+leva ao cartão escolhido na mesma página. Os cartões mostram imagem ilustrativa,
+um diamante após o nome dos EcoPontos em destaque, tempo de mercado, contato
+direto, categorias remuneradas por material, informações adicionais e ações Mapa, Avaliar e Detalhes.
 
-Os dados vêm de `frontend/web/js/pontos-demo.js`. Não há consulta à API nem
-localização do usuário, e os pontos não representam locais de coleta reais.
-Busca, filtros e acesso à conta continuam desativados nesta demonstração.
+A lista permite busca, filtros por categoria, tipo público/privado e serviços
+(descarte gratuito, pagamento pelo resíduo ou coleta agendada), e ordenação por
+distância aproximada da localização inferida pelo IP (padrão), nome,
+avaliação, quantidade de avaliações ou tempo de atuação. O protótipo não usa GPS. Sem localização
+de rede, a distância fica indisponível; o mapa
+continua centrado em Diadema para apresentar os dados fictícios. A consulta
+direta a `ipwho.is` é opcional para a visualização e não envia dados à API
+EcoMapa. A futura localização por GPS precisará de permissão própria.
+O histórico do navegador restaura o balão aberto ao voltar de detalhes ou
+avaliações quando ele estava aberto. Os cartões ficam em uma coluna em todas as larguras.
+O texto de informações adicionais tem limite de 300 caracteres. O cadastro fica em uma
+página própria, com tipo público/privado, serviços, CNPJ, comprovante do CNPJ,
+razão social, responsável legal, endereço legal e identidade em PDF
+para análise. Uma foto JPG, PNG ou WebP opcional pode ser pré-visualizada
+com até 1 MB e no mínimo 1200 × 675 pixels. O envio permanece desabilitado
+no protótipo. Os campos ficam em uma coluna e as categorias usam caixas de
+seleção nativas.
+
+Os dados seguem o formato da API em `frontend/web/data/pontos-demo.json` e
+`frontend/web/data/avaliacoes/`, inclusive comentários fictícios. Os URLs
+fictícios de imagem são resolvidos para ilustrações locais; os totais e as
+médias de avaliação correspondem aos comentários de demonstração. A tela de
+avaliações filtra os comentários por nota e
+permite experimentar entrada, criação e edição de avaliação em modo de
+demonstração. A prévia fica somente na aba,
+desaparece ao recarregar e não altera a média pública ilustrativa.
+Isso não autentica ninguém nem publica dados. Não há consulta à API EcoMapa,
+pagamentos ou navegação GPS.
+`Entrar` e `Criar conta` abrem uma caixa de diálogo com opções de acesso,
+cadastro e recuperação de senha. Os campos e envios permanecem desabilitados;
+o ícone de configurações também abre uma prévia sem preferências ativas.
+`frontend/web/js/modelo-pontos.js` contém regras puras de coordenadas,
+distância, categorias, ordenação e moeda que poderão ser adaptadas no
+frontend mobile; a interface Leaflet e o DOM continuam específicos da web.
 
 ## Comportamento em telas menores
 
-Em celulares, a interface prioriza a busca e o mapa. Categorias e filtros são
-apresentados depois da área principal. Em telas maiores, essas opções passam
-para uma barra lateral à esquerda, mantendo o mapa como elemento central da
-navegação.
+Em celulares e computadores, os filtros ocupam uma coluna e os cartões
+aparecem depois do mapa. Em telas maiores, o mapa recebe uma coluna lateral
+com legenda e explicação de remuneração; essa coluna some em telas pequenas.
+O vermelho identifica o marcador selecionado e a borda marrom identifica o cartão.
+EcoPontos em destaque usam marcador angular sem estrela extra e um diamante após o nome.
+O cabeçalho usa `frontend/web/assets/logo.svg` como assinatura horizontal;
+o ícone do aplicativo permanece um recurso separado.
 
 ## Arquivos de estilo
 
-As duas páginas usam o CSS minificado do Bootstrap 5.3.8 via CDN. O arquivo
-`frontend/web/css/style.css` contém os estilos próprios do mapa interativo, e
+A página principal usa CSS próprio em `frontend/web/css/style.css` e
+Leaflet 1.9.4. A página de cadastro ainda usa Bootstrap 5.3.8 via CDN.
 `frontend/web/css/watermark.css` contém a marca d'água temporária.
+
+Para uma futura ação `Como chegar`, manter `Mapa` para retornar ao
+balão do EcoMapa e abrir um aplicativo externo de navegação por coordenadas
+em uma ação separada. Leaflet desenha mapa e rotas, mas o cálculo de rota e
+as instruções dependem de um serviço de roteamento, como OSRM, ou de um app
+externo. Esta integração não faz parte do protótipo.
 
 ## Protótipo mobile
 
-`frontend/mobile/` contém duas telas visuais em React Native/Expo baseadas nas
-páginas web. A [instrução de visualização](frontend/mobile/README.md) mostra
+`frontend/mobile/` contém duas telas visuais em React Native/Expo baseadas na
+versão anterior das páginas web. O novo desenho dos balões ainda não foi
+adaptado para mobile. A [instrução de visualização](frontend/mobile/README.md) mostra
 como abrir o protótipo no Expo Snack. O mapa usa o OpenStreetMap; busca,
 filtros e envio de cadastro ainda não têm integração funcional.
 
@@ -123,19 +166,25 @@ ecomapa/
 │   └── web/
 │       ├── .nojekyll
 │       ├── assets/
-│       │   └── icons/
+│       │   ├── logo.svg
+│       │   ├── icons/
+│       │   └── points/
 │       ├── cadastro.html
 │       ├── css/
 │       ├── favicon.ico
 │       ├── favicon.svg
 │       ├── index.html
+│       ├── tests/
+│       │   └── mapa.test.js
 │       ├── js/
+│       │   ├── cadastro.js
+│       │   ├── conta-demo.js
 │       │   ├── mapa.js
-│       │   ├── modelo-pontos.js
-│       │   └── pontos-demo.js
-│       ├── site.webmanifest
-│       └── tests/
-│           └── mapa-web.test.js
+│       │   └── modelo-pontos.js
+│       ├── data/
+│       │   ├── avaliacoes/
+│       │   └── pontos-demo.json
+│       └── site.webmanifest
 └── README.md
 ```
 
@@ -165,7 +214,7 @@ para visualizar as páginas; Bootstrap e Leaflet são carregados por CDN, e os
 mosaicos do mapa vêm do OpenStreetMap.
 
 As regras de coordenadas e resumo de avaliação podem ser verificadas com
-`node --test frontend/web/tests/mapa-web.test.js`.
+`node --test frontend/web/tests/mapa.test.js`.
 
 ## Publicação
 

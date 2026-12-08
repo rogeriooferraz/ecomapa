@@ -4,84 +4,233 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Cadastro de ponto de coleta no EcoMapa.">
-  <title>Cadastro de coletor - EcoMapa</title>
+  <meta name="description" content="Cadastro de EcoPonto no EcoMapa.">
+  <title>Cadastro de EcoPonto - EcoMapa</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
     integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/watermark.css">
+  <script src="js/cadastro.js" defer></script>
 </head>
 
 <body class="cadastro-page bg-light">
-  <header class="container d-flex align-items-center justify-content-between gap-3 py-3">
-    <a class="fs-4 fw-bold text-success text-decoration-none" href="index.html">EcoMapa</a>
-    <a class="btn btn-outline-success" href="index.html">Voltar ao mapa</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+    <a class="brand" href="index.html" aria-label="EcoMapa, início"><img class="brand-logo" src="assets/logo.svg" alt=""></a>
+      <a class="registration-back" href="index.html">Voltar</a>
+    </div>
   </header>
 
   <main class="container py-4 pb-5" style="max-width: 900px">
     <section class="mb-4">
-      <p class="text-success fw-bold mb-1">Ponto de coleta</p>
-      <h1>Cadastro de coletor</h1>
-      <p class="text-secondary">Muito obrigado por fazer parte do EcoMapa.</p>
+      <p class="text-success fw-bold mb-1">Cadastro de EcoPonto</p>
+      <h1>Cadastre ou indique um EcoPonto</h1>
+      <p class="text-secondary">Quem cuida de um EcoPonto pode cadastrá-lo. Quem conhece um também pode indicá-lo.</p>
       <p class="text-secondary">
-        Informe os dados básicos do local e os tipos de resíduos recebidos.
-        Após a verificação das informações por nossa equipe, o ponto de coleta
-        poderá ser integrado ao mapa.
+        Informe os materiais aceitos, horários e informações adicionais.
+        Nossa equipe confere as informações antes de publicar o EcoPonto.
       </p>
     </section>
 
-    <form class="card" action="#">
-      <div class="card-body row g-3">
-        <div class="col-12 col-md-6">
+    <form class="registration-form" action="#" enctype="multipart/form-data">
+      <div class="card registration-section"><div class="card-body row g-3">
+        <fieldset class="col-12 choice-group" aria-describedby="perfil-hint">
+          <legend class="fs-6 fw-semibold">Quem está cadastrando?</legend>
+          <p id="perfil-hint" class="small text-secondary">Você é responsável pelo negócio ou está sugerindo um EcoPonto que visitou?</p>
+          <label><input type="radio" name="perfil_cadastrante" value="proprietario" required> Sou responsável pelo negócio</label>
+          <label><input type="radio" name="perfil_cadastrante" value="visitante" required> Sou visitante</label>
+        </fieldset>
+        <p id="visitante-hint" class="col-12 small text-secondary" hidden>Conhece um EcoPonto? Confira nome, endereço, contato e horários antes de indicá-lo. Se houver uma página no Google Maps, use-a como referência.</p>
+      </div></div>
+      <div class="card registration-section"><div class="card-body row g-3">
+        <div class="col-12"><h2 class="fs-5 mb-0">Dados do EcoPonto</h2><p class="small text-secondary mb-0">Informe os dados do local que recebe os materiais, não os seus dados pessoais.</p></div>
+        <div class="col-12">
           <label class="form-label fw-semibold" for="nome">Nome</label>
-          <input class="form-control" id="nome" name="nome" type="text" placeholder="Nome do ponto de coleta">
+          <input class="form-control" id="nome" name="nome" type="text" minlength="2" maxlength="120" required
+            placeholder="Nome do EcoPonto">
         </div>
-        <div class="col-12 col-md-6">
+        <div class="col-12">
           <label class="form-label fw-semibold" for="endereco">Endereço</label>
-          <input class="form-control" id="endereco" name="endereco" type="text"
+          <input class="form-control" id="endereco" name="endereco" type="text" minlength="5" maxlength="300" required
             placeholder="Rua, número, bairro e cidade">
         </div>
-        <div class="col-12 col-md-6">
-          <label class="form-label fw-semibold" for="site">Site</label>
-          <input class="form-control" id="site" name="site" type="url" placeholder="https://">
+        <div class="col-12">
+          <label class="form-label fw-semibold" for="google_maps_url">Link do Google Maps <span class="text-secondary fw-normal">(se disponível)</span></label>
+          <input class="form-control" id="google_maps_url" name="google_maps_url" type="url" maxlength="2048" pattern="https://.*" placeholder="https://maps.google.com/…">
+          <p class="small text-secondary mt-1 mb-0">Ajuda a conferir as informações do EcoPonto</p>
         </div>
-        <div class="col-12 col-md-6">
-          <label class="form-label fw-semibold" for="telefone">Telefone</label>
-          <input class="form-control" id="telefone" name="telefone" type="tel" placeholder="(11) 0000-0000">
+        <div class="col-12">
+          <label class="form-label fw-semibold" for="site">Site</label>
+          <input class="form-control" id="site" name="site" type="url" maxlength="2048" pattern="https://.*"
+            title="Use um endereço HTTPS, começando com https://" placeholder="https://">
+        </div>
+        <div class="col-12">
+          <label class="form-label fw-semibold" for="email">E-mail do EcoPonto</label>
+          <input class="form-control" id="email" name="email" type="email" maxlength="254" required placeholder="contato@exemplo.com.br">
+        </div>
+        <div class="col-12">
+          <label class="form-label fw-semibold" for="telefone">Telefone ou celular</label>
+          <input class="form-control" id="telefone" name="telefone" type="tel" maxlength="30" required
+            placeholder="Contato do EcoPonto: (11) 00000-0000">
         </div>
         <div class="col-12">
           <label class="form-label fw-semibold" for="horario">Horário de funcionamento</label>
-          <input class="form-control" id="horario" name="horario" type="text"
+          <input class="form-control" id="horario" name="horario" type="text" maxlength="200" required
             placeholder="Ex.: segunda a sexta, das 8h às 17h">
         </div>
+        <div class="col-12">
+          <label class="form-label fw-semibold" for="data_abertura">Data de abertura</label>
+          <input class="form-control" id="data_abertura" name="data_abertura" type="date" aria-describedby="data-abertura-hint">
+          <p id="data-abertura-hint" class="small text-secondary mt-1 mb-0">Obrigatória para responsáveis; visitantes podem deixar em branco se não souberem</p>
+        </div>
+      </div></div>
+      <div class="card registration-section"><div class="card-body row g-3">
+        <div class="col-12"><h2 class="fs-5 mb-0">Foto do EcoPonto <span class="text-secondary fw-normal">(opcional)</span></h2>
+          <p id="foto-origem-hint" class="small text-secondary mt-2 mb-0">Forneça de preferência o link de uma imagem da Internet, ou um arquivo para upload.</p></div>
+        <fieldset class="col-12 choice-group photo-source-choice" aria-describedby="foto-origem-hint">
+          <legend class="fs-6 fw-semibold">Como adicionar a foto?</legend>
+          <div class="photo-source-options">
+            <label><input id="foto-modo-url" type="radio" name="foto_origem" value="url" checked> URL</label>
+            <label><input id="foto-modo-arquivo" type="radio" name="foto_origem" value="arquivo"> Arquivo</label>
+          </div>
+        </fieldset>
+        <div id="foto-url-panel" class="col-12">
+          <label class="form-label fw-semibold" for="imagem_url">Link da foto (URL)</label>
+          <input class="form-control" id="imagem_url" name="imagem_url" type="url" maxlength="2048" pattern="https://.*" placeholder="https://exemplo.com/foto.jpg">
+          <p class="small text-secondary mt-1 mb-0">Use uma URL HTTPS pública da foto do EcoPonto.</p>
+        </div>
+        <div id="foto-arquivo-panel" class="col-12" hidden>
+          <label class="form-label fw-semibold" for="foto">Arquivo da foto</label>
+          <input class="visually-hidden file-input" id="foto" name="foto" type="file" disabled
+            accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" aria-describedby="foto-hint foto-estado">
+          <div class="file-picker-box"><label class="file-picker-button" for="foto">Selecionar arquivo</label>
+            <p id="foto-estado" class="small" role="status" aria-live="polite">Nenhuma foto selecionada</p>
+            <button id="foto-remover" class="file-picker-remove" type="button" hidden>Remover foto</button>
+          </div>
+          <p id="foto-hint" class="small text-secondary mt-1 mb-1">Mostre a entrada ou o espaço de recebimento. JPG, PNG
+            ou WebP; até 1 MB; mínimo de 1200 × 675 px. Prefira JPG ou WebP horizontal 16:9, sem rostos ou dados pessoais.
+          </p>
+          <img id="foto-previa" class="foto-previa mt-2" alt="Prévia da foto selecionada" hidden>
+        </div>
+      </div></div>
+      <div class="card registration-section"><div class="card-body row g-3">
+        <div class="col-12"><h2 class="fs-5 mb-0">Materiais e serviços</h2></div>
         <fieldset class="col-12">
-          <legend class="fs-6 fw-semibold">Categorias de resíduos coletados</legend>
-          <label class="form-check"><input class="form-check-input" type="checkbox" name="categoria" value="pilhas"> 🔋
-            Pilhas e baterias</label>
-          <label class="form-check"><input class="form-check-input" type="checkbox" name="categoria" value="lampadas">
-            💡 Lâmpadas</label>
-          <label class="form-check"><input class="form-check-input" type="checkbox" name="categoria"
-              value="eletronicos"> 📱 Eletrônicos</label>
-          <label class="form-check"><input class="form-check-input" type="checkbox" name="categoria"
-              value="eletrodomesticos"> 🔌 Eletrodomésticos</label>
+          <legend class="fs-6 fw-semibold">Categorias de resíduos recebidos</legend>
+          <p class="small text-secondary">Marque os materiais aceitos e, se for o caso, quais deles o EcoPonto pode
+            comprar. O ícone do mapa será definido a partir dessas categorias após a revisão.</p>
+          <div class="categoria-cadastro"><label ><input type="checkbox"
+                name="categoria" value="pilhas"> 🔋 Pilhas e baterias</label><label class="pay-option"><input
+                type="checkbox" name="compra_pilhas" disabled> Compra este material</label>
+          </div>
+          <div class="categoria-cadastro"><label ><input type="checkbox"
+                name="categoria" value="lampadas"> 💡 Lâmpadas</label><label class="pay-option"><input
+                type="checkbox" name="compra_lampadas" disabled> Compra este material</label>
+          </div>
+          <div class="categoria-cadastro"><label ><input type="checkbox"
+                name="categoria" value="eletronicos"> 📱 Eletrônicos</label><label class="pay-option"><input
+                type="checkbox" name="compra_eletronicos" disabled> Compra este
+              material</label></div>
+          <div class="categoria-cadastro"><label ><input type="checkbox"
+                name="categoria" value="eletrodomesticos"> 🔌 Eletrodomésticos</label><label
+              class="pay-option"><input type="checkbox"
+                name="compra_eletrodomesticos" disabled> Compra este material</label></div>
+        </fieldset>
+        <fieldset class="col-12 choice-group" aria-describedby="tipo-hint">
+          <legend class="fs-6 fw-semibold">Tipo</legend>
+          <p id="tipo-hint" class="small text-secondary">Escolha uma opção</p>
+          <label><input type="radio" name="tipo" value="publico" required> Público</label>
+          <label><input type="radio" name="tipo" value="privado" required> Privado</label>
+        </fieldset>
+        <fieldset class="col-12 choice-group" aria-describedby="servicos-hint">
+          <legend class="fs-6 fw-semibold">Serviços</legend>
+          <p id="servicos-hint" class="small text-secondary">Selecione pelo menos um serviço. Marque Oferece pagamento quando remunerar alguma categoria.</p>
+          <label><input type="checkbox" name="servicos" value="descarte_gratuito"> Descarte gratuito</label>
+          <label><input type="checkbox" name="servicos" value="pagamento_residuo"> Oferece pagamento (consulte elegibilidade)</label>
+          <label><input type="checkbox" name="servicos" value="coleta_agendada"> Coleta agendada</label>
         </fieldset>
         <div class="col-12">
-          <label class="form-label fw-semibold" for="detalhes">Tipos de resíduos coletados <span
-              class="text-secondary fw-normal">(opcional)</span></label>
-          <textarea class="form-control" id="detalhes" name="detalhes" rows="4"
-            placeholder="Ex.: geladeiras, máquinas de lavar, televisores, notebooks..."></textarea>
+          <label class="form-label fw-semibold" for="detalhes">Informações adicionais</label>
+          <textarea class="form-control" id="detalhes" name="detalhes_residuos" rows="4" maxlength="300" required
+            aria-describedby="detalhes-hint detalhes-contador"
+            placeholder="Ex.: itens aceitos, estado de conservação, peso mínimo, contato prévio e critérios de pagamento..."></textarea>
+          <div class="d-flex justify-content-between gap-2 small text-secondary"><span id="detalhes-hint">Em até 300
+              caracteres, conte o que a pessoa precisa saber antes de ir: condições, limites e possível
+              pagamento.</span><span id="detalhes-contador" aria-live="polite">0/300</span></div>
+        </div>
+      </div></div>
+      <div id="owner-fields" class="card registration-section" hidden><div class="card-body row g-3">
+        <div class="col-12">
+          <h2 class="fs-5">Dados do negócio para análise</h2>
+          <p class="small text-secondary mb-0">CNPJ, razão social, responsável legal, endereço legal e documentos servem
+            à análise do cadastro. Eles não aparecem na página pública do EcoPonto.</p>
+        </div>
+        <div class="col-12">
+          <label class="form-label fw-semibold" for="cnpj">CNPJ</label>
+          <input class="form-control" id="cnpj" name="cnpj" type="text" inputmode="numeric" autocomplete="off"
+            pattern="[0-9]{14}" minlength="14" maxlength="14" required placeholder="14 dígitos, sem pontuação"
+            aria-describedby="cnpj-hint">
+          <p id="cnpj-hint" class="small text-secondary mt-1 mb-0">A conferência dos dígitos será feita no envio.</p>
+        </div>
+        <div class="col-12">
+          <label class="form-label fw-semibold" for="razao_social">Razão social</label>
+          <input class="form-control" id="razao_social" name="razao_social" type="text" minlength="2" maxlength="200"
+            required autocomplete="organization" placeholder="Nome empresarial registrado">
+        </div>
+        <div class="col-12">
+          <label class="form-label fw-semibold" for="responsavel_negocio">Nome do responsável legal</label>
+          <input class="form-control" id="responsavel_negocio" name="responsavel_negocio" type="text" minlength="2"
+            maxlength="120" required placeholder="Nome de quem responde pelo cadastro">
+        </div>
+        <div class="col-12">
+          <label class="form-label fw-semibold" for="endereco_juridico">Endereço legal</label>
+          <input class="form-control" id="endereco_juridico" name="endereco_juridico" type="text" minlength="5"
+            maxlength="300" required placeholder="Rua, número, complemento, cidade e CEP">
+        </div>
+        <div class="col-12">
+          <label class="form-label fw-semibold" for="comprovante_cnpj">Cadastro Nacional da Pessoa Jurídica (CNPJ)</label>
+          <input class="visually-hidden file-input" id="comprovante_cnpj" name="comprovante_cnpj" type="file" required
+            accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
+            aria-describedby="comprovante-cnpj-hint comprovante-cnpj-estado">
+          <div class="file-picker-box"><label class="file-picker-button" for="comprovante_cnpj">Selecionar arquivo</label>
+            <p id="comprovante-cnpj-estado" class="small" role="status" aria-live="polite">Nenhum comprovante selecionado</p>
+          </div>
+          <p id="comprovante-cnpj-hint" class="small text-secondary mt-1 mb-1">Anexe o comprovante do Cadastro
+            Nacional da Pessoa Jurídica (CNPJ). Um arquivo PDF, JPG ou PNG, com até 1 MB. Somente a equipe de análise
+            terá acesso.</p>
+        </div>
+        <div class="col-12">
+          <label class="form-label fw-semibold" for="identidade_responsavel">Identidade do responsável legal</label>
+          <input class="visually-hidden file-input" id="identidade_responsavel" name="identidade_responsavel" type="file" required
+            accept=".pdf,application/pdf"
+            aria-describedby="identidade-hint identidade-estado">
+          <div class="file-picker-box"><label class="file-picker-button" for="identidade_responsavel">Selecionar arquivo</label>
+            <p id="identidade-estado" class="small" role="status" aria-live="polite">Nenhuma identidade selecionada</p>
+          </div>
+          <p id="identidade-hint" class="small text-secondary mt-1 mb-1">Anexe CPF, RG ou CNH em PDF, com até 1 MB. Somente a equipe de análise terá acesso.</p>
+        </div>
+      </div></div>
+      <div class="card registration-section"><div class="card-body row g-3">
+        <div class="col-12">
+          <label class="form-check"><input class="form-check-input" type="checkbox" name="confirmacao_publicacao"
+              required> Confirmo que posso enviar estes dados para análise e eventual publicação dos dados do EcoPonto
+            no EcoMapa.</label>
+          <p class="small text-secondary mb-0">Avaliações, verificação e destaque são definidos depois; não são
+            informados neste cadastro.</p>
         </div>
         <div class="col-12 d-grid d-sm-flex justify-content-sm-end gap-2">
           <a class="btn btn-outline-success" href="index.html">Cancelar</a>
           <button type="button" class="btn btn-secondary" disabled>Enviar cadastro</button>
         </div>
-      </div>
+      </div></div>
     </form>
   </main>
 
-  <footer class="container d-flex flex-column flex-md-row justify-content-between gap-2 py-4 small text-secondary">
-    <span>EcoMapa</span>
-    <span>Cadastro de pontos de coleta</span>
+  <footer class="site-footer">
+    <div class="shell">
+      <div class="footer-brand"><img src="assets/logo.svg" alt="EcoMapa"><span>Cadastro de EcoPonto</span></div>
+      <a href="sobre.html">Créditos</a>
+    </div>
   </footer>
 </body>
 
