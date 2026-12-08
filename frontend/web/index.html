@@ -4,144 +4,154 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="EcoMapa - encontre pontos de coleta de resíduos eletrônicos.">
-  <title>EcoMapa</title>
+  <meta name="description" content="EcoMapa — descubra EcoPontos para eletrônicos em uma demonstração interativa.">
+  <title>Encontre um EcoPonto · EcoMapa</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
-  <meta name="theme-color" content="#062f43">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="EcoMapa">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
-    integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+  <meta name="theme-color" content="#0c5547">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
     integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/watermark.css">
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
     integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous" defer></script>
-  <script src="js/pontos-demo.js" defer></script>
   <script src="js/modelo-pontos.js" defer></script>
   <script src="js/mapa.js" defer></script>
+  <script src="js/conta-demo.js" defer></script>
 </head>
 
-<body class="bg-light">
-  <header class="container d-flex flex-wrap align-items-center gap-3 py-3">
-    <a class="fs-4 fw-bold text-success text-decoration-none me-auto" href="#">EcoMapa</a>
-
-    <nav class="d-none d-md-flex gap-3" aria-label="Navegação principal">
-      <a class="link-body-emphasis text-decoration-none" href="#mapa">Mapa</a>
-      <a class="link-body-emphasis text-decoration-none" href="#sobre">Sobre</a>
-    </nav>
-
-    <div class="d-flex gap-2 w-100 account-actions">
-      <button type="button" class="btn btn-outline-success flex-fill" disabled>Entrar (em breve)</button>
-      <button type="button" class="btn btn-success flex-fill" disabled>Criar conta (em breve)</button>
+<body>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="index.html" aria-label="EcoMapa, início"><img class="brand-logo" src="assets/logo.svg" alt=""></a>
+      <nav class="header-links" aria-label="Conta e configurações">
+        <a class="header-about" href="sobre.html">Sobre</a>
+        <button type="button" class="header-login" data-account-mode="login">Entrar</button>
+        <button type="button" class="header-settings" data-settings-open aria-label="Configurações" title="Configurações"><i class="bi bi-gear" aria-hidden="true"></i></button>
+      </nav>
     </div>
   </header>
-
-  <main class="container pb-4">
-    <div class="alert alert-warning" role="note">
-      <strong>Demonstração:</strong> os pontos, endereços, contatos e avaliações desta página são fictícios.
-    </div>
-    <div class="row g-4">
-      <div class="col-12 col-lg-9">
-        <section aria-label="Busca por tipo de descarte">
-          <form action="#" role="search">
-            <label class="form-label fw-semibold" for="residuo">Tipo de descarte</label>
-            <div class="d-flex flex-column flex-md-row gap-2">
-              <input class="form-control" id="residuo" name="residuo" type="search"
-                placeholder="Ex.: geladeira, celular, pilhas, ..." aria-describedby="residuo-hint" disabled>
-              <button type="submit" class="btn btn-success" disabled>Buscar</button>
-            </div>
-            <p id="residuo-hint" class="search-hint small text-secondary mt-2 mb-3">
-              Digite o item que deseja descartar
-            </p>
-          </form>
-        </section>
-
-        <section id="mapa" aria-label="Mapa dos pontos de coleta">
-          <div class="mapa-frame position-relative overflow-hidden rounded-3 border">
-            <div id="mapa-diadema" role="region" aria-label="Mapa de Diadema, São Paulo"></div>
-          </div>
-          <p id="mapa-indisponivel" class="alert alert-secondary mt-2" hidden>O mapa não está disponível. Consulte os
-            pontos na lista abaixo.</p>
-        </section>
-
-        <section class="mt-4">
-          <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
-            <div>
-              <p class="text-success fw-bold mb-1">Pontos próximos</p>
-              <h2 class="h4 mb-0">Locais encontrados</h2>
-            </div>
-          </div>
-
-          <div id="pontos-lista" class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3"></div>
-          <p id="pontos-vazios" class="alert alert-secondary" hidden>Nenhum ponto de demonstração disponível.</p>
-          <section id="detalhes-ponto" class="card mt-3 p-3" aria-label="Detalhes do ponto selecionado" tabindex="-1"
-            aria-live="polite" hidden></section>
-        </section>
-
-        <section id="sobre" class="card mt-4">
-          <div class="card-body">
-            <h2 class="h4">Sobre o EcoMapa</h2>
-            <p>
-              O EcoMapa reúne informações sobre pontos de coleta de resíduos
-              eletrônicos para facilitar o descarte correto e aproximar a população
-              de coletores públicos e privados.
-            </p>
-            <a class="btn btn-outline-success" href="cadastro.html">Cadastrar ponto de coleta</a>
-          </div>
-        </section>
+  <main id="conteudo" class="shell main-shell">
+    <div class="demo-notice" role="note"><span class="demo-dot" aria-hidden="true"></span><strong>Protótipo
+        interativo</strong><span>Todos os EcoPontos, contatos, imagens e avaliações são fictícios.</span></div>
+    <section class="intro" aria-labelledby="titulo-pagina">
+      <div>
+        <p class="eyebrow">DESCARTE CONSCIENTE</p>
+        <h1 id="titulo-pagina">Um destino inteligente para o <em>seu lixo eletrônico</em></h1>
+        <p class="intro-copy">Encontre EcoPontos e descubra que materiais podem render dinheiro.</p>
+        <p class="intro-copy intro-copy-followup">O meio ambiente agradece.</p>
       </div>
-
-      <aside class="col-12 col-lg-3 order-lg-first" aria-label="Categorias e filtros">
-        <div class="card">
-          <div class="card-body">
-            <section>
-              <h2 class="h5">Categorias</h2>
-              <p class="text-secondary">Filtros disponíveis em uma etapa futura.</p>
-              <div class="d-grid gap-2">
-                <label class="form-check"><input class="form-check-input" type="checkbox" disabled> 🔋 Pilhas e
-                  baterias</label>
-                <label class="form-check"><input class="form-check-input" type="checkbox" disabled> 💡 Lâmpadas</label>
-                <label class="form-check"><input class="form-check-input" type="checkbox" disabled> 📱
-                  Eletrônicos</label>
-                <label class="form-check"><input class="form-check-input" type="checkbox" disabled> 🔌
-                  Eletrodomésticos</label>
-              </div>
-            </section>
-
-            <section class="mt-4">
-              <h2 class="h5">Filtros</h2>
-              <fieldset class="mb-3">
-                <legend class="fs-6 fw-semibold">Tipo de ponto</legend>
-                <label class="form-check"><input class="form-check-input" type="checkbox" disabled> Público</label>
-                <label class="form-check"><input class="form-check-input" type="checkbox" disabled> Privado</label>
-              </fieldset>
-              <fieldset class="mb-3">
-                <legend class="fs-6 fw-semibold">Serviços</legend>
-                <label class="form-check"><input class="form-check-input" type="checkbox" disabled> Descarte
-                  gratuito</label>
-                <label class="form-check"><input class="form-check-input" type="checkbox" disabled> Pagamento pelo
-                  resíduo</label>
-                <label class="form-check"><input class="form-check-input" type="checkbox" disabled> Coleta
-                  agendada</label>
-              </fieldset>
-              <button type="button" class="btn btn-success w-100" disabled>Aplicar filtros</button>
-              <button type="button" class="btn btn-link link-success w-100" disabled>Limpar filtros</button>
-            </section>
+      <div class="intro-emblem" aria-hidden="true"><span>♻</span><small>O descarte correto faz a diferença</small></div>
+    </section>
+    <section class="explorer" aria-label="Explorar EcoPontos">
+      <div id="filtros" class="filter-bar" inert><div class="search-group"><label class="search-field"><span class="visually-hidden">Buscar por
+            material, nome ou endereço</span><span aria-hidden="true">⌕</span><input id="busca" type="search"
+            placeholder="Ex.: geladeira, celular, pilhas, ..." aria-describedby="pontos-contador" autocomplete="off"></label><div class="search-feedback"><span id="pontos-contador" class="result-count" role="status" aria-live="polite">Busque EcoPontos e refine com os filtros</span></div></div><button id="alternar-filtros" class="filter-toggle" type="button" aria-controls="criterios-filtro" aria-expanded="false">Filtros <i class="bi bi-chevron-down" aria-hidden="true"></i></button><div id="criterios-filtro" class="filter-groups"><fieldset class="filter-choices"><legend>Categoria de resíduo</legend>
+            <label><input type="checkbox" name="categoria-filtro" value="pilhas"> Pilhas e baterias</label>
+            <label><input type="checkbox" name="categoria-filtro" value="lampadas"> Lâmpadas</label>
+            <label><input type="checkbox" name="categoria-filtro" value="eletronicos"> Eletrônicos</label>
+            <label><input type="checkbox" name="categoria-filtro" value="eletrodomesticos"> Eletrodomésticos</label>
+          </fieldset><fieldset class="filter-choices"><legend>Tipo de EcoPonto</legend>
+            <label><input type="checkbox" name="tipo-filtro" value="publico"> Público</label>
+            <label><input type="checkbox" name="tipo-filtro" value="privado"> Privado</label>
+          </fieldset><fieldset class="filter-choices"><legend>Serviços</legend>
+            <label><input type="checkbox" name="servico-filtro" value="descarte_gratuito"> Descarte gratuito</label>
+            <label><input type="checkbox" name="servico-filtro" value="pagamento_residuo"> Oferece pagamento (consulte elegibilidade)</label>
+            <label><input type="checkbox" name="servico-filtro" value="coleta_agendada"> Coleta agendada</label>
+          </fieldset><fieldset class="filter-choices"><legend>Parceiros</legend>
+            <label><input type="checkbox" id="filtro-melhores-parceiros"> Melhores parceiros</label>
+            <label><input type="checkbox" id="filtro-negocios-verificados"> Parceiros verificados</label>
+          </fieldset></div></div>
+      <div class="location-bar"><button id="usar-localizacao" type="button" disabled><i class="bi bi-arrow-clockwise"
+            aria-hidden="true"></i> Atualizar localização aproximada</button><span id="localizacao-estado" role="status"
+          aria-live="polite">Localização ainda não estimada.</span><span id="dados-estado" role="status"
+          aria-live="polite">Carregando EcoPontos…</span></div>
+      <section id="mapview" class="view" aria-label="Mapa dos EcoPontos">
+        <div class="map-layout">
+          <div class="map-panel">
+            <div id="mapa-diadema" role="region" aria-label="Mapa interativo de EcoPontos"></div><span
+              class="map-watermark" aria-hidden="true">SITE EM CONSTRUÇÃO</span>
+            <p id="mapa-indisponivel" class="map-fallback" hidden>O mapa não está disponível. Use a visualização em
+              lista para consultar os EcoPontos.</p>
           </div>
+          <aside class="map-aside" aria-label="Ajuda para o mapa"><span class="aside-kicker">EXPLORE O MAPA</span>
+            <h2>Selecione seu EcoPonto</h2>
+            <div class="legend"><span><i class="legend-pin regular"></i> EcoPonto</span><span><i
+                  class="legend-pin premium"></i> Melhor parceiro</span><span><i class="legend-check" aria-hidden="true">✓</i> Parceiro verificado</span><span><i class="legend-pin selected"></i>
+                Selecionado</span></div>
+            <div class="aside-tip"><span aria-hidden="true">✦</span>
+              <p><strong>Encontrou uma categoria com <span id="simbolo-moeda"></span>?</strong><br>O EcoPonto pode pagar
+                por esse material. Confira as condições antes de ir.</p>
+            </div>
+            <p class="distance-note">Distâncias aproximadas</p>
+          </aside>
         </div>
-      </aside>
-    </div>
+      </section>
+      <section id="listview" class="view" aria-labelledby="lista-titulo">
+        <div class="list-header">
+          <div>
+            <h2 id="lista-titulo" tabindex="-1">EcoPontos</h2>
+            <p id="lista-contexto" class="list-context">Estimando distâncias aproximadas…</p>
+          </div><label class="sort-field">Ordenar por <select id="ordenacao">
+              <option value="distance">Mais próximos</option>
+              <option value="name">Nome A–Z</option>
+              <option value="rating">Melhor avaliação</option>
+              <option value="reviews">Mais avaliações</option>
+              <option value="business_age">Tempo de atuação</option>
+            </select></label>
+        </div>
+        <div id="pontos-lista" class="card-grid"></div>
+        <p id="pontos-vazios" class="empty-state" hidden>Nenhum EcoPonto corresponde aos filtros. Tente outra busca.</p>
+      </section>
+      <section id="detailview" class="view inner-view" aria-labelledby="detalhe-titulo" hidden>
+        <div id="detalhe-conteudo"></div>
+      </section>
+      <section id="reviewview" class="view inner-view" aria-labelledby="avaliacoes-titulo" hidden>
+        <div id="avaliacoes-conteudo"></div>
+      </section>
+    </section>
+    <section class="closing-note">
+      <div><span class="eyebrow">O MAPA CRESCE COM VOCÊ</span>
+        <h2>Ajude mais pessoas a encontrar um EcoPonto</h2>
+        <p><strong>Tem um EcoPonto?</strong><br>
+          Mostre o que recebe, ganhe visibilidade e destaque quando paga por materiais selecionados.</p>
+        <p><strong>Conhece um EcoPonto?</strong><br>
+          Indique o local e ajude outras pessoas a descartar corretamente.</p>
+      </div><a href="cadastro.html">Cadastrar ou indicar EcoPonto <span aria-hidden="true">↗</span></a>
+    </section>
   </main>
-
-  <footer class="container d-flex flex-column flex-md-row justify-content-between gap-2 py-4 small text-secondary">
-    <span>EcoMapa</span>
-    <span>Encontre o destino certo para seus resíduos eletrônicos.</span>
+  <footer class="site-footer">
+    <div class="shell"><div class="footer-brand"><img src="assets/logo.svg" alt="EcoMapa"><span>Encontre o destino certo para seus resíduos eletrônicos.</span></div><a href="sobre.html">Créditos</a></div>
   </footer>
+  <dialog id="conta-dialog" class="app-dialog" aria-labelledby="conta-titulo-entrar">
+    <div class="dialog-top"><span class="eyebrow">ECOMAPA</span><button type="button" class="dialog-close" data-dialog-close aria-label="Fechar">×</button></div>
+    <section data-account-panel="login"><h2 id="conta-titulo-entrar">Entrar</h2>
+      <form class="account-form"><label for="entrar-email">E-mail</label><input id="entrar-email" type="email" autocomplete="username" placeholder="seu@email.com" disabled>
+        <label for="entrar-senha">Senha</label><input id="entrar-senha" type="password" autocomplete="current-password" placeholder="Sua senha" disabled>
+        <button type="button" disabled>Entrar</button></form>
+      <div class="account-options"><button type="button" data-account-mode="reset">Esqueci minha senha</button><button type="button" data-account-mode="create">Criar conta</button></div>
+    </section>
+    <section data-account-panel="create" hidden><h2 id="conta-titulo-criar">Criar conta</h2>
+      <form class="account-form"><label for="criar-nome">Nome</label><input id="criar-nome" type="text" autocomplete="name" disabled>
+        <label for="criar-email">E-mail</label><input id="criar-email" type="email" autocomplete="email" disabled>
+        <label for="criar-senha">Senha</label><input id="criar-senha" type="password" autocomplete="new-password" disabled>
+        <button type="button" disabled>Criar conta</button></form>
+      <div class="account-options"><button type="button" data-account-mode="login">Já tenho conta</button></div>
+    </section>
+    <section data-account-panel="reset" hidden><h2 id="conta-titulo-redefinir">Redefinir senha</h2>
+      <form class="account-form"><label for="redefinir-email">E-mail</label><input id="redefinir-email" type="email" autocomplete="email" disabled>
+        <button type="button" disabled>Enviar instruções</button></form>
+      <div class="account-options"><button type="button" data-account-mode="login">Voltar para entrar</button></div>
+    </section>
+  </dialog>
+  <dialog id="configuracoes-dialog" class="app-dialog" aria-labelledby="configuracoes-titulo">
+    <div class="dialog-top"><span class="eyebrow">ECOMAPA</span><button type="button" class="dialog-close" data-dialog-close aria-label="Fechar">×</button></div>
+    <h2 id="configuracoes-titulo">Configurações</h2><p>Suas preferências de uso estarão disponíveis em breve.</p>
+  </dialog>
 </body>
 
 </html>

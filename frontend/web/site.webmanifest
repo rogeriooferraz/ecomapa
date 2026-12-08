@@ -1,7 +1,7 @@
 {
   "name": "EcoMapa",
   "short_name": "EcoMapa",
-  "description": "Mapa de pontos de coleta de resíduos eletrônicos.",
+  "description": "Mapa de EcoPontos de resíduos eletrônicos.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
