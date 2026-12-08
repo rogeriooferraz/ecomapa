@@ -1,0 +1,227 @@
+{
+  "itens": [
+    {
+      "id": 201,
+      "nome": "Circular Tech",
+      "data_abertura": "2019-03-12",
+      "icone": "reciclagem",
+      "tipo": "privado",
+      "premium": true,
+      "verificado": true,
+      "endereco": "Rua Exemplo A, 120 · Centro, Diadema",
+      "latitude": -23.683,
+      "longitude": -46.622,
+      "horario": "Seg–Sex, 8h–17h",
+      "telefone": "(00) 0000-0001",
+      "site": "https://example.com",
+      "imagem": "https://example.invalid/assets/points/circular.svg",
+      "avaliacao": {
+        "media": 4.8,
+        "total": 5
+      },
+      "categorias": [
+        {
+          "id": "pilhas",
+          "remunerado": false
+        },
+        {
+          "id": "eletrodomesticos",
+          "remunerado": true
+        },
+        {
+          "id": "eletronicos",
+          "remunerado": true
+        }
+      ],
+      "detalhes_residuos": "Recebemos equipamentos eletrônicos e eletrodomésticos. A compra depende de avaliação do tipo, peso e estado de conservação. Entre em contato antes de transportar itens grandes; não há garantia de pagamento.",
+      "servicos": [
+        "descarte_gratuito",
+        "pagamento_residuo",
+        "coleta_agendada"
+      ],
+      "email": "contato201@example.invalid",
+      "negocio_verificado": true
+    },
+    {
+      "id": 202,
+      "nome": "EcoEstação Horizonte",
+      "data_abertura": "2024-09-01",
+      "icone": "reciclagem",
+      "tipo": "publico",
+      "premium": false,
+      "verificado": true,
+      "endereco": "Rua Exemplo B, 45 · Diadema",
+      "latitude": -23.69,
+      "longitude": -46.628,
+      "horario": "Seg–Sáb, 9h–16h",
+      "telefone": "(00) 0000-0002",
+      "site": "https://example.org",
+      "imagem": "https://example.invalid/assets/points/horizonte.svg",
+      "avaliacao": {
+        "media": 4.5,
+        "total": 2
+      },
+      "categorias": [
+        {
+          "id": "pilhas",
+          "remunerado": false
+        },
+        {
+          "id": "lampadas",
+          "remunerado": false
+        },
+        {
+          "id": "eletronicos",
+          "remunerado": false
+        }
+      ],
+      "detalhes_residuos": "Recebimento gratuito de pequenas quantidades. Lâmpadas devem estar intactas e embaladas. Consulte o limite de volume antes da visita.",
+      "servicos": [
+        "descarte_gratuito"
+      ],
+      "email": "contato202@example.invalid",
+      "negocio_verificado": true
+    },
+    {
+      "id": 203,
+      "nome": "ReNova Eletrônicos",
+      "data_abertura": "2025-06-15",
+      "icone": "eletronicos",
+      "tipo": "privado",
+      "premium": true,
+      "verificado": false,
+      "endereco": "Rua Exemplo C, 80 · Diadema",
+      "latitude": -23.678,
+      "longitude": -46.631,
+      "horario": "Seg–Sex, 10h–18h",
+      "telefone": "(00) 0000-0003",
+      "site": "https://example.net",
+      "imagem": "https://example.invalid/assets/points/renova.svg",
+      "avaliacao": {
+        "media": 5,
+        "total": 1
+      },
+      "categorias": [
+        {
+          "id": "eletronicos",
+          "remunerado": true
+        },
+        {
+          "id": "eletrodomesticos",
+          "remunerado": false
+        }
+      ],
+      "detalhes_residuos": "Compra de placas e componentes selecionados, sujeita a avaliação presencial. Consulte os critérios de peso, tipo e estado de conservação antes de levar o material.",
+      "servicos": [
+        "pagamento_residuo",
+        "coleta_agendada"
+      ],
+      "email": "contato203@example.invalid",
+      "negocio_verificado": true
+    },
+    {
+      "id": 204,
+      "nome": "EcoPonto Semente",
+      "data_abertura": "2026-04-03",
+      "icone": "pilhas",
+      "tipo": "privado",
+      "premium": false,
+      "verificado": false,
+      "endereco": "Rua Exemplo D, 25 · Diadema",
+      "latitude": -23.695,
+      "longitude": -46.616,
+      "horario": "Seg–Sex, 9h–17h",
+      "telefone": "(00) 0000-0004",
+      "site": "https://example.com",
+      "imagem": "https://example.invalid/assets/points/semente.svg",
+      "avaliacao": {
+        "media": 2,
+        "total": 3
+      },
+      "categorias": [
+        {
+          "id": "pilhas",
+          "remunerado": true
+        },
+        {
+          "id": "lampadas",
+          "remunerado": false
+        }
+      ],
+      "detalhes_residuos": "Compra de pilhas selecionadas conforme peso e estado. Lâmpadas intactas são recebidas sem remuneração. Confirme as condições antes da visita.",
+      "servicos": [
+        "descarte_gratuito",
+        "pagamento_residuo"
+      ],
+      "email": "contato204@example.invalid",
+      "negocio_verificado": false
+    },
+    {
+      "id": 205,
+      "nome": "EcoPonto Bairro Novo",
+      "data_abertura": "2022-11-19",
+      "icone": "reciclagem",
+      "tipo": "publico",
+      "premium": false,
+      "verificado": false,
+      "endereco": "Endereço fictício E · Diadema",
+      "latitude": null,
+      "longitude": null,
+      "horario": "Horário a confirmar",
+      "telefone": null,
+      "site": null,
+      "imagem": null,
+      "avaliacao": {
+        "media": null,
+        "total": 0
+      },
+      "categorias": [
+        {
+          "id": "eletronicos",
+          "remunerado": false
+        }
+      ],
+      "detalhes_residuos": "Localização e condições de entrega ainda não informadas nesta demonstração.",
+      "servicos": [
+        "descarte_gratuito",
+        "coleta_agendada"
+      ],
+      "email": "contato205@example.invalid",
+      "negocio_verificado": true
+    },
+    {
+      "id": 206,
+      "nome": "EcoPonto Jardim Vivo",
+      "icone": "reciclagem",
+      "tipo": "privado",
+      "premium": false,
+      "verificado": false,
+      "negocio_verificado": false,
+      "endereco": "Rua Exemplo F, 80 · Diadema",
+      "latitude": -23.698,
+      "longitude": -46.624,
+      "horario": "Seg–Sex, 8h–16h",
+      "telefone": "(00) 0000-0006",
+      "email": "contato206@example.invalid",
+      "site": null,
+      "imagem": null,
+      "avaliacao": {
+        "media": null,
+        "total": 0
+      },
+      "categorias": [
+        {
+          "id": "lampadas",
+          "remunerado": false
+        }
+      ],
+      "detalhes_residuos": "Recebemos lâmpadas intactas. Entre em contato para confirmar as condições de entrega.",
+      "servicos": [
+        "descarte_gratuito"
+      ]
+    }
+  ],
+  "pagina": 1,
+  "tamanho": 20,
+  "total": 6
+}

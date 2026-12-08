@@ -1,7 +1,6 @@
-/* Temporary watermark while the site is in development. */
-.mapa-frame #mapa-diadema::after,
+/* Marca d'água temporária enquanto o site está em desenvolvimento. */
+.map-watermark,
 .cadastro-page::after {
-  content: "Site em construção";
   position: absolute;
   top: 50%;
   left: 50%;
@@ -16,14 +15,20 @@
 }
 
 .cadastro-page::after {
+  content: "SITE EM CONSTRUÇÃO";
   position: fixed;
   z-index: 1;
 }
 
-.mapa-frame #mapa-diadema::after {
+.map-watermark {
   z-index: 650;
+  color: rgba(10, 84, 63, 0.66);
+  text-shadow:
+    0 1px 1px #fff,
+    0 0 10px #fff,
+    0 0 20px #fff;
 }
 
-.mapa-frame #mapa-diadema.popup-aberto::after {
+#mapa-diadema.popup-aberto + .map-watermark {
   display: none;
 }
