@@ -6,7 +6,7 @@ info:
     Revisão v1.0.0 para o MVP mobile. As consultas públicas contêm apenas
     pontos e avaliações aprovados. A moderação é feita por comando operacional,
     sem endpoint HTTP. O envio de avaliações exige conta autenticada.
-    Nas rotas GET e POST deste contrato, API-Version: 1 seleciona v1;
+    Nas rotas GET, POST e PATCH deste contrato, API-Version: 1 seleciona v1;
     a ausência do cabeçalho também seleciona v1. Outros valores explícitos
     retornam 400 antes de processar a solicitação. A versão não vai no
     caminho nem no corpo. Verificações de saúde e preflight CORS não usam
@@ -56,16 +56,71 @@ paths:
       operationId: listarPontos
       summary: Lista pontos aprovados
       description: >-
-        Filtra pelo slug exato. Resultados ordenados por id crescente.
-        Slug desconhecido retorna 400. Categoria válida sem resultados
+        Busca por nome, endereço e material; filtra por categoria, tipo e/ou
+        serviços exatos. A busca é aplicada antes da paginação. Valores repetidos de
+        cada filtro usam OU dentro do grupo; grupos diferentes usam E.
+        Quando pagamento_residuo e categoria forem selecionados, o pagamento
+        deve se aplicar a pelo menos uma das categorias escolhidas. Outros
+        serviços selecionados continuam a corresponder por OU, mesmo quando
+        a categoria escolhida não é remunerada.
+        Resultados ordenados por id crescente.
+        Categoria, tipo ou serviço desconhecido retorna 400. Filtros válidos sem resultados
         retorna itens vazios. Pontos pendentes e rejeitados não aparecem.
         A paginação aceita somente páginas de 1 a 100.
       parameters:
-        - name: categoria
+        - name: busca
           in: query
           schema:
-            $ref: '#/components/schemas/CategorySlug'
-          description: Slug ASCII exato; omitir para incluir todas as categorias.
+            type: string
+            maxLength: 120
+          description: >-
+            Texto com comparação sem distinção entre maiúsculas e minúsculas
+            em nome, endereço e nomes ou sinônimos de materiais. Espaços
+            externos são ignorados; vazio equivale à omissão.
+        - name: categoria
+          in: query
+          style: form
+          explode: true
+          schema:
+            type: array
+            minItems: 1
+            uniqueItems: true
+            items:
+              $ref: '#/components/schemas/CategorySlug'
+          description: Repetir para incluir qualquer categoria escolhida; omitir para todas.
+        - name: tipo
+          in: query
+          style: form
+          explode: true
+          schema:
+            type: array
+            minItems: 1
+            uniqueItems: true
+            items:
+              type: string
+              enum: [publico, privado]
+          description: Repetir para incluir qualquer tipo escolhido; omitir para ambos.
+        - name: servico
+          in: query
+          style: form
+          explode: true
+          schema:
+            type: array
+            minItems: 1
+            uniqueItems: true
+            items:
+              $ref: '#/components/schemas/ServiceSlug'
+          description: Repetir para incluir EcoPontos com qualquer um dos serviços escolhidos.
+        - name: melhor_parceiro
+          in: query
+          schema:
+            type: boolean
+          description: Quando verdadeiro, inclui apenas EcoPontos em destaque comercial; falso equivale à omissão.
+        - name: negocio_verificado
+          in: query
+          schema:
+            type: boolean
+          description: Quando verdadeiro, inclui apenas negócios com documentação conferida; falso equivale à omissão.
         - name: pagina
           in: query
           schema:
@@ -94,24 +149,40 @@ paths:
                 itens:
                   - id: 101
                     nome: Ponto Demonstrativo A
+                    data_abertura: '2019-03-12'
                     endereco: Endereço fictício A, Diadema
-                    categorias: [pilhas, eletronicos]
-                    remunerado: false
+                    icone: reciclagem
+                    tipo: privado
+                    servicos: [descarte_gratuito, pagamento_residuo, coleta_agendada]
+                    categorias: [{id: pilhas, remunerado: false}, {id: eletronicos, remunerado: true}]
+                    premium: false
+                    verificado: true
+                    negocio_verificado: true
+                    imagem: null
                     latitude: -23.686
                     longitude: -46.623
                     telefone: '(00) 0000-0000'
+                    email: contato@example.invalid
                     site: https://example.invalid
                     horario: Segunda a sexta, 8h às 17h
                     detalhes_residuos: Apenas dados de demonstração
                     avaliacao: {media: 4.5, total: 12}
                   - id: 103
                     nome: Ponto Demonstrativo B
+                    data_abertura: '2019-03-12'
                     endereco: Endereço fictício B, Diadema
-                    categorias: [lampadas, eletrodomesticos]
-                    remunerado: true
+                    icone: reciclagem
+                    tipo: publico
+                    servicos: [descarte_gratuito]
+                    categorias: [{id: lampadas, remunerado: false}, {id: eletrodomesticos, remunerado: false}]
+                    premium: false
+                    verificado: false
+                    negocio_verificado: true
+                    imagem: null
                     latitude: null
                     longitude: null
                     telefone: null
+                    email: contato@example.invalid
                     site: null
                     horario: null
                     detalhes_residuos: null
@@ -129,28 +200,94 @@ paths:
       operationId: cadastrarPonto
       summary: Envia um ponto para análise
       description: >-
-        Envio anônimo. O servidor define pendente; status, id, dados de revisão,
-        coordenadas e o campo avaliacao não são aceitos do cliente.
+        Envio anônimo multipart. O servidor define pendente; status, id, dados de revisão,
+        coordenadas, icone, imagem publicada, premium, verificado e avaliacao
+        não são aceitos do cliente. Remuneração é declarada por categoria
+        e revisada antes da publicação.
+        Pessoas responsáveis pelo negócio ou visitantes podem sugerir um EcoPonto.
+        Visitantes informam os dados públicos necessários e podem indicar uma URL
+        do Google Maps para conferência; não enviam documentos legais. O negócio
+        permanece sem verificação até análise dos documentos enviados pelo responsável.
         Nome e endereço duplicados
         de um ponto já aprovado retornam 409; duplicatas pendentes recebem
         a mesma confirmação genérica e são resolvidas na revisão. A pessoa
-        confirma a autorização para publicar os dados informados após revisão.
+        responsável ainda não pode reivindicar um ponto sugerido por visitante
+        nesta revisão: POST /pontos retorna 409 para duplicata aprovada. O fluxo
+        autenticado para anexar documentos e atualizar negocio_verificado fica
+        pendente de desenho antes da implementação da API.
+        A pessoa
+        confirma a autorização para publicar apenas os dados públicos do
+        EcoPonto após revisão. CNPJ, comprovante do CNPJ, razão social,
+        responsável legal, endereço legal e identidade do responsável
+        ficam restritos à análise e nunca entram nas respostas públicas.
+        Uma URL HTTPS de foto é preferida ao arquivo; a implementação futura
+        deverá buscar e re-hospedar somente imagens aprovadas, bloqueando URLs
+        internas, redirecionamentos inseguros e conteúdo acima de 1 MB.
+        O corpo multipart tem limite rígido de 4.000.000 bytes (4 MB) e a parte
+        JSON dados de 16 KiB. Cada arquivo tem limite rígido de 1.000.000 bytes
+        (1 MB), incluindo a foto opcional; o servidor rejeita excessos.
       requestBody:
         required: true
         content:
-          application/json:
+          multipart/form-data:
             schema:
-              $ref: '#/components/schemas/PointSubmission'
-            example:
-              nome: Coletor Fictício A
-              endereco: Endereço de teste, Diadema
-              categorias: [pilhas]
-              telefone: '(00) 0000-0000'
-              site: https://example.invalid
-              horario: Segunda a sexta, 8h às 17h
-              remunerado: false
-              detalhes_residuos: Apenas pilhas de teste
-              confirmacao_publicacao: true
+              type: object
+              additionalProperties: false
+              required: [dados]
+              if:
+                properties:
+                  dados:
+                    properties:
+                      perfil_cadastrante: {const: proprietario}
+                    required: [perfil_cadastrante]
+                required: [dados]
+              then:
+                required: [comprovante_cnpj, identidade_responsavel]
+              else:
+                not:
+                  anyOf:
+                    - required: [comprovante_cnpj]
+                    - required: [identidade_responsavel]
+              not:
+                properties:
+                  dados:
+                    required: [imagem_url]
+                required: [dados, foto]
+              properties:
+                dados:
+                  $ref: '#/components/schemas/PointSubmission'
+                comprovante_cnpj:
+                  type: string
+                  format: binary
+                  description: >-
+                    Comprovante privado do Cadastro Nacional da Pessoa Jurídica
+                    (CNPJ). Um arquivo PDF, JPG ou PNG com até 1.000.000 bytes
+                    (1 MB). O servidor
+                    valida conteúdo, limita acesso e retenção, e nunca o publica.
+                identidade_responsavel:
+                  type: string
+                  format: binary
+                  description: >-
+                    Identidade privada do responsável legal (CPF, RG ou CNH).
+                    Um PDF com até 1.000.000 bytes (1 MB). O servidor valida conteúdo,
+                    limita acesso e retenção, e nunca o publica.
+                foto:
+                  type: string
+                  format: binary
+                  description: >-
+                    Arquivo opcional JPG, PNG ou WebP com até 1.000.000 bytes
+                    (1 MB) e pelo menos
+                    1200 por 675 pixels. O servidor valida conteúdo e dimensões,
+                    remove metadados e publica somente uma cópia aprovada.
+            encoding:
+              dados:
+                contentType: application/json
+              comprovante_cnpj:
+                contentType: application/pdf, image/jpeg, image/png
+              identidade_responsavel:
+                contentType: application/pdf
+              foto:
+                contentType: image/jpeg, image/png, image/webp
       responses:
         '202':
           description: Recebido para análise; não publicado
@@ -208,12 +345,20 @@ paths:
                   value:
                     id: 101
                     nome: Ponto Demonstrativo A
+                    data_abertura: '2019-03-12'
                     endereco: Endereço fictício A, Diadema
-                    categorias: [pilhas, eletronicos]
-                    remunerado: false
+                    icone: reciclagem
+                    tipo: privado
+                    servicos: [descarte_gratuito, pagamento_residuo, coleta_agendada]
+                    categorias: [{id: pilhas, remunerado: false}, {id: eletronicos, remunerado: true}]
+                    premium: false
+                    verificado: true
+                    negocio_verificado: true
+                    imagem: null
                     latitude: -23.686
                     longitude: -46.623
                     telefone: '(00) 0000-0000'
+                    email: contato@example.invalid
                     site: https://example.invalid
                     horario: Segunda a sexta, 8h às 17h
                     detalhes_residuos: Apenas dados de demonstração
@@ -222,12 +367,20 @@ paths:
                   value:
                     id: 103
                     nome: Ponto Demonstrativo B
+                    data_abertura: '2019-03-12'
                     endereco: Endereço fictício B, Diadema
-                    categorias: [lampadas, eletrodomesticos]
-                    remunerado: true
+                    icone: reciclagem
+                    tipo: publico
+                    servicos: [descarte_gratuito]
+                    categorias: [{id: lampadas, remunerado: false}, {id: eletrodomesticos, remunerado: false}]
+                    premium: false
+                    verificado: false
+                    negocio_verificado: true
+                    imagem: null
                     latitude: null
                     longitude: null
                     telefone: null
+                    email: contato@example.invalid
                     site: null
                     horario: null
                     detalhes_residuos: null
@@ -236,12 +389,20 @@ paths:
                   value:
                     id: 104
                     nome: Ponto Demonstrativo C
+                    data_abertura: '2019-03-12'
                     endereco: Endereço fictício C, Diadema
-                    categorias: [pilhas]
-                    remunerado: null
+                    icone: reciclagem
+                    tipo: privado
+                    servicos: [descarte_gratuito]
+                    categorias: [{id: pilhas, remunerado: false}]
+                    premium: false
+                    verificado: false
+                    negocio_verificado: false
+                    imagem: null
                     latitude: null
                     longitude: null
                     telefone: null
+                    email: contato@example.invalid
                     site: null
                     horario: null
                     detalhes_residuos: null
@@ -262,6 +423,8 @@ paths:
       description: >-
         Somente avaliações aprovadas aparecem. IDs de pontos inexistentes,
         pendentes e rejeitados retornam o mesmo 404. Não expõe dados da conta.
+        O filtro opcional por nota é aplicado antes da paginação e o total
+        representa apenas avaliações da nota selecionada.
       parameters:
         - name: id
           in: path
@@ -273,6 +436,10 @@ paths:
         - name: tamanho
           in: query
           schema: {type: integer, minimum: 1, maximum: 50, default: 20}
+        - name: nota
+          in: query
+          description: Nota exata de 1 a 5; omitir para todas as avaliações.
+          schema: {type: integer, minimum: 1, maximum: 5}
       responses:
         '200':
           description: Página de avaliações aprovadas, por id decrescente
@@ -361,6 +528,99 @@ paths:
           $ref: '#/components/responses/RateLimited'
         '500':
           $ref: '#/components/responses/ServerError'
+  /pontos/{id}/minha-avaliacao:
+    parameters:
+      - $ref: '#/components/parameters/ApiVersion'
+    get:
+      operationId: obterMinhaAvaliacao
+      summary: Consulta a avaliação da conta para o ponto
+      description: Retorna a versão mais recente da própria avaliação, inclusive pendente.
+      security:
+        - UserAccessToken: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer, minimum: 1, maximum: 9007199254740991}
+      responses:
+        '200':
+          description: Avaliação da conta autenticada
+          headers:
+            Vary:
+              $ref: '#/components/headers/ApiVersionVary'
+            Cache-Control:
+              schema: {type: string, const: no-store}
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyReview'
+              example: {nota: 4, comentario: Atendimento fictício., status: aprovado}
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    patch:
+      operationId: editarMinhaAvaliacao
+      summary: Envia edição da própria avaliação para moderação
+      description: >-
+        Exige conta autenticada e avaliação existente. Uma edição pendente
+        substitui a edição pendente anterior. Se já existe versão aprovada,
+        ela permanece pública até aprovação da nova versão. Nota e comentário
+        não entram na média nem na listagem antes da moderação. Comentário
+        nulo remove o texto. O cliente não controla autor, status ou resumo.
+      security:
+        - UserAccessToken: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer, minimum: 1, maximum: 9007199254740991}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewUpdate'
+            example: {nota: 5, comentario: Comentário fictício atualizado.}
+      responses:
+        '202':
+          description: Edição recebida para moderação
+          headers:
+            Vary:
+              $ref: '#/components/headers/ApiVersionVary'
+            Cache-Control:
+              schema: {type: string, const: no-store}
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReviewReceipt'
+              example: {status: pendente}
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '415':
+          $ref: '#/components/responses/BadMediaType'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/ServerError'
 components:
   securitySchemes:
     UserAccessToken:
@@ -384,7 +644,7 @@ components:
       in: header
       required: false
       description: >-
-        Versão do contrato HTTP para GET e POST. Ausente ou igual a 1
+        Versão do contrato HTTP para GET, POST e PATCH. Ausente ou igual a 1
         seleciona v1. Qualquer outro valor explícito, inclusive uma lista
         de versões, retorna 400 com codigo versao_nao_aceita antes de
         processar a solicitação. Não é autenticação.
@@ -396,6 +656,9 @@ components:
     CategorySlug:
       type: string
       enum: [pilhas, lampadas, eletronicos, eletrodomesticos]
+    ServiceSlug:
+      type: string
+      enum: [descarte_gratuito, pagamento_residuo, coleta_agendada]
     Category:
       type: object
       additionalProperties: false
@@ -406,10 +669,42 @@ components:
         nome:
           type: string
           minLength: 1
+    PointCategory:
+      type: object
+      additionalProperties: false
+      required: [id, remunerado]
+      properties:
+        id:
+          $ref: '#/components/schemas/CategorySlug'
+        remunerado:
+          type: boolean
+          description: Indica possibilidade de compra desta categoria, sem garantir pagamento.
+    DistinctCategoryIds:
+      description: Cada identificador de categoria aparece no máximo uma vez, mesmo com pagamento diferente.
+      allOf:
+        - contains: {properties: {id: {const: pilhas}}, required: [id]}
+          minContains: 0
+          maxContains: 1
+        - contains: {properties: {id: {const: lampadas}}, required: [id]}
+          minContains: 0
+          maxContains: 1
+        - contains: {properties: {id: {const: eletronicos}}, required: [id]}
+          minContains: 0
+          maxContains: 1
+        - contains: {properties: {id: {const: eletrodomesticos}}, required: [id]}
+          minContains: 0
+          maxContains: 1
     PublicPoint:
       type: object
       additionalProperties: false
-      required: [id, nome, endereco, categorias, remunerado, latitude, longitude, telefone, site, horario, detalhes_residuos]
+      if:
+        properties:
+          premium: {const: true}
+        required: [premium]
+      then:
+        properties:
+          negocio_verificado: {const: true}
+      required: [id, nome, icone, tipo, servicos, endereco, categorias, premium, verificado, negocio_verificado, imagem, latitude, longitude, telefone, email, site, horario, detalhes_residuos]
       oneOf:
         - properties:
             latitude: {type: number}
@@ -427,19 +722,57 @@ components:
           minLength: 1
           maxLength: 120
           pattern: '^[^\u0000-\u001F\u007F-\u009F]*(?![\s\S])'
+        icone:
+          type: string
+          enum: [reciclagem, pilhas, eletronicos, eletrodomesticos]
+          description: Identificador visual estável, não marca enviada pelo coletor.
+        tipo:
+          type: string
+          enum: [publico, privado]
+        servicos:
+          type: array
+          minItems: 1
+          maxItems: 3
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/ServiceSlug'
         endereco:
           type: string
           minLength: 1
           maxLength: 300
           pattern: '^[^\u0000-\u001F\u007F-\u009F]*(?![\s\S])'
+        data_abertura:
+          type: string
+          format: date
+          description: Data de abertura do negócio, quando informada pelo responsável; ausente em sugestões de visitantes sem essa informação. Nunca pode ser futura.
         categorias:
           type: array
           minItems: 1
           uniqueItems: true
+          allOf:
+            - $ref: '#/components/schemas/DistinctCategoryIds'
+          description: O servidor garante IDs de categoria distintos por ponto.
           items:
-            $ref: '#/components/schemas/CategorySlug'
-        remunerado:
-          type: [boolean, 'null']
+            $ref: '#/components/schemas/PointCategory'
+        premium:
+          type: boolean
+          readOnly: true
+          description: Assinatura comercial ativa; não altera avaliação nem ordenação.
+        verificado:
+          type: boolean
+          readOnly: true
+          description: Cadastro conferido; não é certificação ambiental.
+        negocio_verificado:
+          type: boolean
+          readOnly: true
+          description: Identidade do negócio verificada após documentação do responsável; falso para sugestão de visitante ainda não comprovada.
+        imagem:
+          type: [string, 'null']
+          readOnly: true
+          maxLength: 2048
+          format: uri
+          pattern: '^https://[^/@?#\s]+(?:[/?#][^\u0000-\u001F\u007F-\u009F]*)?(?![\s\S])'
+          description: Imagem aprovada e hospedada em origem confiável; nula quando ausente.
         latitude:
           type: [number, 'null']
           minimum: -90
@@ -452,6 +785,11 @@ components:
           type: [string, 'null']
           maxLength: 30
           pattern: '^[^\u0000-\u001F\u007F-\u009F]*(?![\s\S])'
+        email:
+          type: string
+          minLength: 3
+          maxLength: 254
+          format: email
         site:
           type: [string, 'null']
           maxLength: 2048
@@ -463,7 +801,7 @@ components:
           pattern: '^[^\u0000-\u001F\u007F-\u009F]*(?![\s\S])'
         detalhes_residuos:
           type: [string, 'null']
-          maxLength: 500
+          maxLength: 300
           pattern: '^[^\u0000-\u001F\u007F-\u009F]*(?![\s\S])'
         avaliacao:
           $ref: '#/components/schemas/RatingSummary'
@@ -550,6 +888,40 @@ components:
           maxLength: 1000
           pattern: '^(?=.*\S)[^\u0000-\u001F\u007F-\u009F]*(?![\s\S])'
           description: Texto opcional; o servidor remove espaços laterais e rejeita texto vazio.
+    ReviewUpdate:
+      type: object
+      additionalProperties: false
+      anyOf:
+        - required: [nota]
+        - required: [comentario]
+      properties:
+        nota:
+          type: integer
+          minimum: 1
+          maximum: 5
+        comentario:
+          type: [string, 'null']
+          minLength: 1
+          maxLength: 1000
+          pattern: '^(?=.*\S)[^\u0000-\u001F\u007F-\u009F]*(?![\s\S])'
+          description: Nulo remove o comentário; texto vazio ou só espaços é inválido.
+    MyReview:
+      type: object
+      additionalProperties: false
+      required: [nota, comentario, status]
+      properties:
+        nota:
+          type: integer
+          minimum: 1
+          maximum: 5
+        comentario:
+          type: [string, 'null']
+          minLength: 1
+          maxLength: 1000
+          pattern: '^(?=.*\S)[^\u0000-\u001F\u007F-\u009F]*(?![\s\S])'
+        status:
+          type: string
+          enum: [pendente, aprovado, rejeitado]
     ReviewReceipt:
       type: object
       additionalProperties: false
@@ -581,51 +953,136 @@ components:
     PointSubmission:
       type: object
       additionalProperties: false
-      required: [nome, endereco, categorias, confirmacao_publicacao]
+      required: [perfil_cadastrante, nome, tipo, servicos, endereco, categorias, telefone, email, horario, detalhes_residuos, confirmacao_publicacao]
+      if:
+        properties:
+          perfil_cadastrante: {const: proprietario}
+        required: [perfil_cadastrante]
+      then:
+        required: [cnpj, razao_social, responsavel_negocio, endereco_juridico, data_abertura]
+      else:
+        not:
+          anyOf:
+            - required: [cnpj]
+            - required: [razao_social]
+            - required: [responsavel_negocio]
+            - required: [endereco_juridico]
       properties:
+        perfil_cadastrante:
+          type: string
+          enum: [proprietario, visitante]
+          description: Relação da pessoa que envia o cadastro com o EcoPonto; não altera o significado dos campos públicos abaixo.
         nome:
           type: string
           minLength: 2
           maxLength: 120
           pattern: '^[^\u0000-\u001F\u007F-\u009F]*(?![\s\S])'
+          description: Nome público do EcoPonto, não da pessoa que o indica.
+        tipo:
+          type: string
+          enum: [publico, privado]
+          description: Tipo do EcoPonto, declarado por quem envia e sujeito a conferência antes da publicação.
+        servicos:
+          type: array
+          minItems: 1
+          maxItems: 3
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/ServiceSlug'
+          description: Serviços oferecidos pelo EcoPonto; pagamento por resíduo exige ao menos uma categoria remunerada.
         endereco:
           type: string
           minLength: 5
           maxLength: 300
           pattern: '^[^\u0000-\u001F\u007F-\u009F]*(?![\s\S])'
+          description: Endereço público do EcoPonto, não da pessoa que o indica.
+        data_abertura:
+          type: string
+          format: date
+          description: Data de abertura do negócio, obrigatória para responsáveis e opcional para visitantes; o servidor rejeita datas futuras.
         categorias:
           type: array
           minItems: 1
           maxItems: 4
           uniqueItems: true
+          allOf:
+            - $ref: '#/components/schemas/DistinctCategoryIds'
+          description: IDs distintos; o pagamento é informado separadamente para cada categoria.
           items:
-            $ref: '#/components/schemas/CategorySlug'
+            $ref: '#/components/schemas/PointCategory'
+        cnpj:
+          type: string
+          pattern: '^[0-9]{14}$'
+          description: CNPJ privado, somente dígitos; validar dígitos verificadores no servidor.
+        razao_social:
+          type: string
+          minLength: 2
+          maxLength: 200
+          pattern: '^[^\u0000-\u001F\u007F-\u009F]*(?![\s\S])'
+          description: Razão social privada do negócio, conforme o registro empresarial.
+        responsavel_negocio:
+          type: string
+          minLength: 2
+          maxLength: 120
+          pattern: '^[^\u0000-\u001F\u007F-\u009F]*(?![\s\S])'
+          description: Nome privado da pessoa responsável legalmente pelo cadastro.
+        endereco_juridico:
+          type: string
+          minLength: 5
+          maxLength: 300
+          pattern: '^[^\u0000-\u001F\u007F-\u009F]*(?![\s\S])'
+          description: Endereço legal privado do negócio, distinto do endereço público do EcoPonto.
         telefone:
           type: string
+          minLength: 8
           maxLength: 30
           pattern: '^[^\u0000-\u001F\u007F-\u009F]*(?![\s\S])'
+          description: Telefone ou celular público de contato do EcoPonto.
+        email:
+          type: string
+          minLength: 3
+          maxLength: 254
+          format: email
+          description: E-mail público de contato do EcoPonto.
+        google_maps_url:
+          type: string
+          maxLength: 2048
+          format: uri
+          pattern: '^https://[^/@?#\s]+(?:[/?#][^\u0000-\u001F\u007F-\u009F]*)?(?![\s\S])'
+          description: Referência opcional, se houver; não importada automaticamente nesta revisão.
+        imagem_url:
+          type: string
+          maxLength: 2048
+          format: uri
+          pattern: '^https://[^/@?#\s]+(?:[/?#][^\u0000-\u001F\u007F-\u009F]*)?(?![\s\S])'
+          description: >-
+            Alternativa opcional preferida ao arquivo foto; não permite envio
+            simultâneo do arquivo. A imagem deve atender aos mesmos limites de
+            formato, 1 MB e resolução mínima de 1200 por 675 pixels.
         site:
           type: string
           maxLength: 2048
           format: uri
           pattern: '^https://[^/@?#\s]+(?:[/?#][^\u0000-\u001F\u007F-\u009F]*)?(?![\s\S])'
+          description: Site público do EcoPonto, se houver.
         horario:
           type: string
+          minLength: 1
           maxLength: 200
           pattern: '^[^\u0000-\u001F\u007F-\u009F]*(?![\s\S])'
-        remunerado:
-          type: boolean
+          description: Horário de funcionamento do EcoPonto.
         detalhes_residuos:
           type: string
-          maxLength: 500
+          minLength: 1
+          maxLength: 300
           pattern: '^[^\u0000-\u001F\u007F-\u009F]*(?![\s\S])'
         confirmacao_publicacao:
           type: boolean
           const: true
           description: >-
-            Confirma que a pessoa está autorizada a enviar os dados para
-            eventual publicação após revisão. Não substitui a verificação
-            manual de endereço e contatos.
+            Confirma que a pessoa está autorizada a enviar os dados e que
+            apenas os dados públicos do EcoPonto poderão ser publicados
+            após revisão. Não substitui a verificação manual.
     SubmissionReceipt:
       type: object
       additionalProperties: false
@@ -654,7 +1111,7 @@ components:
             campos:
               type: object
               propertyNames:
-                enum: [nome, endereco, categorias, telefone, site, horario, remunerado, detalhes_residuos, confirmacao_publicacao, nota, comentario]
+                enum: [perfil_cadastrante, nome, tipo, servicos, endereco, data_abertura, categorias, cnpj, comprovante_cnpj, razao_social, responsavel_negocio, endereco_juridico, identidade_responsavel, foto, imagem_url, google_maps_url, telefone, email, site, horario, remunerado, detalhes_residuos, confirmacao_publicacao, nota, comentario]
               additionalProperties:
                 type: string
                 maxLength: 200
@@ -686,9 +1143,9 @@ components:
           schema:
             $ref: '#/components/schemas/ApiError'
           example:
-            erro: {codigo: tipo_nao_aceito, mensagem: Envie dados em JSON.}
+            erro: {codigo: tipo_nao_aceito, mensagem: Tipo de conteúdo não aceito.}
     TooLarge:
-      description: Corpo maior que 16 KiB
+      description: Corpo acima do limite indicado pela rota
       headers:
         Vary:
           $ref: '#/components/headers/ApiVersionVary'
