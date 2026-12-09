@@ -24,8 +24,8 @@
   <main class="container py-4 pb-5" style="max-width: 900px">
     <section class="mb-4">
       <p class="text-success fw-bold mb-1">Cadastro de EcoPonto</p>
-      <h1>Cadastre ou indique um EcoPonto</h1>
-      <p class="text-secondary">Quem cuida de um EcoPonto pode cadastrá-lo. Quem conhece um também pode indicá-lo.</p>
+      <h1>Indique ou cadastre um EcoPonto</h1>
+      <p class="text-secondary">Conhece um EcoPonto? Indique o local. Se você é responsável por um, cadastre-o.</p>
       <p class="text-secondary">
         Informe os materiais aceitos, horários e informações adicionais.
         Nossa equipe confere as informações antes de publicar o EcoPonto.
@@ -36,11 +36,11 @@
       <div class="card registration-section"><div class="card-body row g-3">
         <fieldset class="col-12 choice-group" aria-describedby="perfil-hint">
           <legend class="fs-6 fw-semibold">Quem está cadastrando?</legend>
-          <p id="perfil-hint" class="small text-secondary">Você é responsável pelo negócio ou está sugerindo um EcoPonto que visitou?</p>
+          <p id="perfil-hint" class="small text-secondary">Você está indicando um EcoPonto ou é responsável por ele?</p>
+          <label><input type="radio" name="perfil_cadastrante" value="visitante" required checked> Sou visitante</label>
           <label><input type="radio" name="perfil_cadastrante" value="proprietario" required> Sou responsável pelo negócio</label>
-          <label><input type="radio" name="perfil_cadastrante" value="visitante" required> Sou visitante</label>
         </fieldset>
-        <p id="visitante-hint" class="col-12 small text-secondary" hidden>Conhece um EcoPonto? Confira nome, endereço, contato e horários antes de indicá-lo. Se houver uma página no Google Maps, use-a como referência.</p>
+        <p id="visitante-hint" class="col-12 small text-secondary">Conhece um EcoPonto? Confira nome, endereço, contato e horários antes de indicá-lo. Se houver uma página no Google Maps, use-a como referência.</p>
       </div></div>
       <div class="card registration-section"><div class="card-body row g-3">
         <div class="col-12"><h2 class="fs-5 mb-0">Dados do EcoPonto</h2><p class="small text-secondary mb-0">Informe os dados do local que recebe os materiais, não os seus dados pessoais.</p></div>
