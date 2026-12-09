@@ -2,19 +2,20 @@
 const dataAbertura = document.getElementById("data_abertura");
 const ownerFields = document.getElementById("owner-fields");
 const visitanteHint = document.getElementById("visitante-hint");
-for (const perfil of document.querySelectorAll('input[name="perfil_cadastrante"]')) {
-  perfil.addEventListener("change", () => {
-    const proprietario = document.querySelector('input[name="perfil_cadastrante"]:checked')?.value === "proprietario";
-    ownerFields.hidden = !proprietario;
-    visitanteHint.hidden = proprietario;
-    dataAbertura.required = proprietario;
-    for (const campo of ownerFields.querySelectorAll("input")) {
-      campo.required = proprietario;
-      campo.disabled = !proprietario;
-    }
-  });
+function updateProfile() {
+  const proprietario = document.querySelector('input[name="perfil_cadastrante"]:checked')?.value === "proprietario";
+  ownerFields.hidden = !proprietario;
+  visitanteHint.hidden = proprietario;
+  dataAbertura.required = proprietario;
+  for (const campo of ownerFields.querySelectorAll("input")) {
+    campo.required = proprietario;
+    campo.disabled = !proprietario;
+  }
 }
-for (const campo of ownerFields.querySelectorAll("input")) { campo.required = false; campo.disabled = true; }
+for (const perfil of document.querySelectorAll('input[name="perfil_cadastrante"]')) {
+  perfil.addEventListener("change", updateProfile);
+}
+updateProfile();
 const hoje = new Date();
 dataAbertura.max = [hoje.getFullYear(), String(hoje.getMonth() + 1).padStart(2, "0"), String(hoje.getDate()).padStart(2, "0")].join("-");
 const detalhes = document.getElementById("detalhes");
