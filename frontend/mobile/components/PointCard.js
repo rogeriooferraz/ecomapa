@@ -18,20 +18,24 @@ import { Button } from "./Controls";
 
 export function Rating({ point, onPress }) {
   const rating = point.avaliacao;
-  const label = rating.total
+  const label = !rating
+    ? "Avaliações indisponíveis"
+    : rating.total
     ? `${rating.media.toFixed(1).replace(".", ",")} · ${rating.total} avaliações`
     : "Sem avaliações";
-  const fullStars = rating.total ? Math.round(rating.media) : 0;
+  const fullStars = rating?.total ? Math.round(rating.media) : 0;
   return (
     <Pressable
       accessibilityRole={onPress ? "button" : "text"}
       onPress={onPress}
       style={styles.ratingRow}
     >
-      <Text style={styles.stars}>
-        {"★".repeat(fullStars)}
-        {"☆".repeat(5 - fullStars)}
-      </Text>
+      {rating && (
+        <Text style={styles.stars}>
+          {"★".repeat(fullStars)}
+          {"☆".repeat(5 - fullStars)}
+        </Text>
+      )}
       <Text style={styles.ratingText}>{label}</Text>
     </Pressable>
   );

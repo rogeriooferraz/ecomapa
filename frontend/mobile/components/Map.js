@@ -36,7 +36,7 @@ const mapPoints = points
     })),
   }));
 
-// Só dados fictícios entram neste HTML. O escape evita fechar a tag script.
+// Apenas dados públicos entram neste HTML. O escape evita fechar a tag script.
 const mapData = JSON.stringify(mapPoints).replace(/</g, "\\u003c");
 const makeMapHtml = (interactive) => `
 <!doctype html>
@@ -178,7 +178,7 @@ const makeMapHtml = (interactive) => `
       heading.append(title, distanceText);
       head.append(iconBox, heading);
       box.appendChild(head);
-      const ratingText = point.rating.total ? '★ ' + point.rating.media.toFixed(1).replace('.', ',') + ' · ' + point.rating.total + ' avaliações' : '☆ Sem avaliações';
+      const ratingText = !point.rating ? 'Avaliações indisponíveis' : point.rating.total ? '★ ' + point.rating.media.toFixed(1).replace('.', ',') + ' · ' + point.rating.total + ' avaliações' : '☆ Sem avaliações';
       line(ratingText, 'popup-line popup-rating');
       if (point.age) line(point.age, 'popup-line', 'bi-calendar-check');
       line(point.address, 'popup-line', 'bi-geo-alt');
@@ -236,12 +236,25 @@ const makeMapHtml = (interactive) => `
         markers[selectedId].openPopup();
       }
     };
-    window.filterPoints = function(ids) {
+    window.filterPoints = function(ids, fit) {
+      const bounds = [];
       points.forEach((point) => {
         const marker = markers[point.id];
-        if (ids.includes(point.id)) marker.addTo(mapa);
+        if (ids.includes(point.id)) {
+          marker.addTo(mapa);
+          bounds.push(marker.getLatLng());
+        }
         else marker.remove();
       });
+      if (fit && bounds.length) {
+        const margin = Math.min(90, Math.max(80, Math.round(mapa.getSize().x * 0.22)));
+        mapa.fitBounds(L.latLngBounds(bounds), {
+          paddingTopLeft: [margin, margin],
+          paddingBottomRight: [Math.max(100, margin), margin],
+          maxZoom: 16,
+          animate: false,
+        });
+      }
     };
     window.setOrigin = function(value) {
       currentOrigin = value;
@@ -283,6 +296,8 @@ export default function Map({
   reopenBalloon,
   reopenExpanded,
   visibleIds,
+  filtersActive,
+  filterKey,
   origin,
   onSelect,
 }) {
@@ -336,10 +351,10 @@ export default function Map({
     refreshEmbeddedMap();
   }, [active]);
   useEffect(() => {
-    const script = `window.filterPoints(${JSON.stringify(visibleIds)}); true;`;
+    const script = `window.filterPoints(${JSON.stringify(visibleIds)}, ${filtersActive}); true;`;
     webView.current?.injectJavaScript(script);
     expandedWebView.current?.injectJavaScript(script);
-  }, [visibleIds.join(",")]);
+  }, [filterKey]);
   useEffect(() => {
     const script = `window.setOrigin(${JSON.stringify(origin)}); true;`;
     webView.current?.injectJavaScript(script);
@@ -445,7 +460,7 @@ export default function Map({
 
   function syncMap(ref, state, signalReady = false) {
     ref.current?.injectJavaScript(
-      `window.filterPoints(${JSON.stringify(visibleIds)}); window.setOrigin(${JSON.stringify(origin)}); ${selectedId ? `window.selectPoint(${Number(selectedId)});` : ""} ${state ? `window.restoreMapState(${JSON.stringify(state)});` : ""} mapa.invalidateSize(); ${signalReady ? "window.ReactNativeWebView?.postMessage('expandedReady');" : ""} true;`,
+      `mapa.invalidateSize(); window.filterPoints(${JSON.stringify(visibleIds)}, ${filtersActive && !state}); window.setOrigin(${JSON.stringify(origin)}); ${selectedId ? `window.selectPoint(${Number(selectedId)});` : ""} ${state ? `window.restoreMapState(${JSON.stringify(state)});` : ""} ${signalReady ? "window.ReactNativeWebView?.postMessage('expandedReady');" : ""} true;`,
     );
   }
 
@@ -499,7 +514,7 @@ export default function Map({
             if (pendingEmbeddedState.current)
               restore.current.begin(pendingEmbeddedState.current);
           }}
-          userAgent="EcoMapaPrototype/0.0.1 (+https://ecomapa.app)"
+          userAgent="EcoMapaPrototype/0.0.2 (+https://ecomapa.app)"
           style={styles.mapNative}
           containerStyle={styles.mapNative}
         />
@@ -543,7 +558,7 @@ export default function Map({
                         true,
                       );
                   }}
-                  userAgent="EcoMapaPrototype/0.0.1 (+https://ecomapa.app)"
+                  userAgent="EcoMapaPrototype/0.0.2 (+https://ecomapa.app)"
                   style={styles.mapNative}
                 />
               )}

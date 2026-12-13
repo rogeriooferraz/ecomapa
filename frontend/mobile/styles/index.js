@@ -252,6 +252,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   buttonOutlineText: { color: colors.green },
+  buttonDisabledText: { color: colors.secondary },
   field: { gap: 6 },
   input: {
     minHeight: 48,

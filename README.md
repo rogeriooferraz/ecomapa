@@ -103,8 +103,10 @@ para ilustrações locais; os totais e as médias de avaliação correspondem ao
 comentários de demonstração.
 
 `ecopoints.json`, na raiz do repositório, é a base offline comum e
-editável para EcoPontos incluídos pela equipe: acrescente itens completos e
-atualize `total`. Cada `id` é o identificador único e positivo do EcoPonto
+editável. Ela contém 34 EcoPontos de Diadema compilados pela equipe. Os
+frontends acrescentam seis exemplos fictícios identificados por `(demo)` quando
+`incluir_pontos_demo` está ativo. Acrescente itens completos e
+atualize `total` e `tamanho` para a quantidade de itens. Cada `id` é o identificador único e positivo do EcoPonto
 no futuro banco de dados; não é o ID do funcionário. O app importa esse arquivo
 diretamente. Cada registro traz `origem: "admin"`; os frontends retiram
 esse campo ao montar o EcoPonto público. O ID da conta do funcionário fica
@@ -112,6 +114,11 @@ somente no registro privado do futuro backend. Para usar somente os dados
 comuns em uma publicação com EcoPontos reais, altere
 `incluir_pontos_demo` para `false`. Os seis exemplos antigos deixam de
 aparecer no mapa e nos cartões.
+Quando o e-mail não estiver disponível, omita `email`. O campo
+`google_maps_url` pode guardar uma referência ao local. Na tela de detalhes,
+“Como chegar” abre uma rota quando o link completo fornece um destino válido;
+sem ele, o botão fica desativado. Confirme informações operacionais antes de
+uma visita.
 
 Antes de servir o site localmente, execute
 `node frontend/web/js/import-data.js` para gerar a cópia estática em

@@ -93,7 +93,15 @@ export default function Home({
     verifiedOnly,
   );
   const visiblePoints = sortPoints(matches, order, origin);
-  const visibleIds = visiblePoints.map((point) => point.id);
+  const visibleIds = matches.map((point) => point.id);
+  const filtersActive = Boolean(
+    query.trim() || selectedCategories.length || selectedTypes.length ||
+    selectedServices.length || bestOnly || verifiedOnly
+  );
+  const filterKey = JSON.stringify([
+    query, selectedCategories, selectedTypes, selectedServices,
+    bestOnly, verifiedOnly,
+  ]);
   useEffect(() => {
     if (markedId != null && !visibleIds.includes(markedId)) onBalloonCard(null);
   }, [visibleIds.join(","), markedId]);
@@ -251,6 +259,8 @@ export default function Home({
           reopenBalloon={returnToMap}
           reopenExpanded={returnToExpandedMap}
           visibleIds={visibleIds}
+          filtersActive={filtersActive}
+          filterKey={filterKey}
           origin={origin}
           onSelect={selectOnMap}
         />

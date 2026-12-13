@@ -2,65 +2,471 @@
   "itens": [
     {
       "id": 1,
-      "nome": "Aurora Circular Eletrônicos",
-      "data_abertura": "2018-07-12",
-      "icone": "eletronicos",
-      "tipo": "privado",
-      "premium": false,
-      "verificado": false,
-      "negocio_verificado": false,
-      "endereco": "Rua Horizonte Verde, 128 · Centro, Diadema, SP",
-      "latitude": -23.6924,
-      "longitude": -46.6187,
-      "horario": "Seg–Sex, 8h30–18h; sáb, 9h–13h",
-      "telefone": "(11) 0000-0712",
-      "email": "contato@auroracircular.example.invalid",
-      "site": "https://auroracircular.example.invalid",
-      "imagem": null,
-      "avaliacao": {
-        "media": null,
-        "total": 0
-      },
-      "categorias": [
-        {
-          "id": "eletronicos",
-          "remunerado": true
-        },
-        {
-          "id": "pilhas",
-          "remunerado": false
-        }
-      ],
-      "detalhes_residuos": "Recebe celulares, computadores, periféricos e pilhas. O pagamento por eletrônicos depende de avaliação do material, peso e estado de conservação. Consulte a equipe antes de levar grandes volumes.",
-      "servicos": [
-        "descarte_gratuito",
-        "pagamento_residuo"
-      ],
-      "origem": "admin"
-    },
-    {
-      "id": 2,
-      "nome": "Estação Reuso Diadema",
-      "data_abertura": "2022-03-21",
+      "nome": "Ecoponto Arco-Íris",
       "icone": "reciclagem",
       "tipo": "publico",
       "premium": false,
       "verificado": false,
       "negocio_verificado": false,
-      "endereco": "Avenida Caminho das Árvores, 245 · Diadema, SP",
-      "latitude": -23.6953,
-      "longitude": -46.6302,
-      "horario": "Seg–Sáb, 8h–16h",
-      "telefone": "(11) 0000-0321",
-      "site": "https://estacaoreuso.example.invalid",
+      "endereco": "Rua Mozart, s/n – Jardim Arco-Íris, Diadema, SP",
+      "latitude": -23.696765,
+      "longitude": -46.601855,
+      "horario": "Seg–sex, 8h–16h; sáb, 8h–13h; exceto feriados",
+      "telefone": null,
+      "site": "https://portal.diadema.sp.gov.br/ecoponto/",
       "imagem": null,
-      "avaliacao": {
-        "media": null,
-        "total": 0
-      },
       "categorias": [
         {
-          "id": "lampadas",
+          "id": "eletronicos",
+          "remunerado": false
+        }
+      ],
+      "detalhes_residuos": "Recebe eletrônicos sem custo. Não recebe pilhas e baterias. Confirme previamente eletrodomésticos de grande porte e lâmpadas.",
+      "servicos": [
+        "descarte_gratuito"
+      ],
+      "google_maps_url": "https://www.google.com/maps/search/?api=1&query=Ecoponto+Arco-%C3%8Dris%2C+Rua+Mozart%2C+s%2Fn+%E2%80%93+Jardim+Arco-%C3%8Dris%2C+Diadema%2C+SP%2C+Brasil",
+      "origem": "admin"
+    },
+    {
+      "id": 2,
+      "nome": "Ecoponto Arraia",
+      "icone": "reciclagem",
+      "tipo": "publico",
+      "premium": false,
+      "verificado": false,
+      "negocio_verificado": false,
+      "endereco": "Rua Arraia, 50 – Eldorado, Diadema, SP",
+      "latitude": -23.720058,
+      "longitude": -46.62236,
+      "horario": "Seg–sex, 8h–16h; sáb, 8h–13h; exceto feriados",
+      "telefone": null,
+      "site": "https://portal.diadema.sp.gov.br/ecoponto/",
+      "imagem": null,
+      "categorias": [
+        {
+          "id": "eletronicos",
+          "remunerado": false
+        }
+      ],
+      "detalhes_residuos": "Recebe eletrônicos sem custo. Não recebe pilhas e baterias. Confirme previamente eletrodomésticos de grande porte e lâmpadas.",
+      "servicos": [
+        "descarte_gratuito"
+      ],
+      "google_maps_url": "https://www.google.com/maps/search/?api=1&query=Ecoponto+Arraia%2C+Rua+Arraia%2C+50+%E2%80%93+Eldorado%2C+Diadema%2C+SP%2C+Brasil",
+      "origem": "admin"
+    },
+    {
+      "id": 3,
+      "nome": "Ecoponto Caracas / Bombeiro",
+      "icone": "reciclagem",
+      "tipo": "publico",
+      "premium": false,
+      "verificado": false,
+      "negocio_verificado": false,
+      "endereco": "Rua Caracas, 120 – Vila Mulford, Diadema, SP",
+      "latitude": -23.684649,
+      "longitude": -46.613649,
+      "horario": null,
+      "telefone": null,
+      "site": "https://portal.diadema.sp.gov.br/ecoponto/",
+      "imagem": null,
+      "categorias": [
+        {
+          "id": "eletronicos",
+          "remunerado": false
+        }
+      ],
+      "detalhes_residuos": "Funcionamento a confirmar: portal municipal informa suspensão temporária; notícia de 03/12/2026 lista atendimento. Recebe eletrônicos sem custo. Não recebe pilhas e baterias. Confirme previamente eletrodomésticos de grande porte e lâmpadas. Localização aproximada; confirme antes de ir.",
+      "servicos": [
+        "descarte_gratuito"
+      ],
+      "google_maps_url": "https://www.google.com/maps/search/?api=1&query=Ecoponto+Caracas+%2F+Bombeiro%2C+Rua+Caracas%2C+120+%E2%80%93+Vila+Mulford%2C+Diadema%2C+SP%2C+Brasil",
+      "origem": "admin"
+    },
+    {
+      "id": 4,
+      "nome": "Ecoponto Casa Grande – Okavango",
+      "icone": "reciclagem",
+      "tipo": "publico",
+      "premium": false,
+      "verificado": false,
+      "negocio_verificado": false,
+      "endereco": "Avenida Casa Grande, 1810 – Jardim Casa Grande, Diadema, SP",
+      "latitude": -23.6971,
+      "longitude": -46.5886,
+      "horario": "Seg–sex, 8h–16h; sáb, 8h–13h; exceto feriados",
+      "telefone": null,
+      "site": "https://portal.diadema.sp.gov.br/ecoponto/",
+      "imagem": null,
+      "categorias": [
+        {
+          "id": "eletronicos",
+          "remunerado": false
+        }
+      ],
+      "detalhes_residuos": "Recebe eletrônicos sem custo. Não recebe pilhas e baterias. Confirme previamente eletrodomésticos de grande porte e lâmpadas. Localização aproximada; confirme antes de ir.",
+      "servicos": [
+        "descarte_gratuito"
+      ],
+      "google_maps_url": "https://www.google.com/maps/search/?api=1&query=Ecoponto+Casa+Grande+%E2%80%93+Okavango%2C+Avenida+Casa+Grande%2C+1810+%E2%80%93+Jardim+Casa+Grande%2C+Diadema%2C+SP%2C+Brasil",
+      "origem": "admin"
+    },
+    {
+      "id": 5,
+      "nome": "Ecoponto Curió",
+      "icone": "reciclagem",
+      "tipo": "publico",
+      "premium": false,
+      "verificado": false,
+      "negocio_verificado": false,
+      "endereco": "Avenida Curió, 100, esquina Passagem Curió – Campanário, Diadema, SP",
+      "latitude": -23.662647,
+      "longitude": -46.619869,
+      "horario": "Seg–sex, 8h–16h; sáb, 8h–13h; exceto feriados",
+      "telefone": null,
+      "site": "https://portal.diadema.sp.gov.br/ecoponto/",
+      "imagem": null,
+      "categorias": [
+        {
+          "id": "eletronicos",
+          "remunerado": false
+        }
+      ],
+      "detalhes_residuos": "Recebe eletrônicos sem custo. Não recebe pilhas e baterias. Confirme previamente eletrodomésticos de grande porte e lâmpadas. Localização pelo endereço; entrada do coletor não confirmada.",
+      "servicos": [
+        "descarte_gratuito"
+      ],
+      "google_maps_url": "https://www.google.com/maps/search/?api=1&query=Ecoponto+Curi%C3%B3%2C+Avenida+Curi%C3%B3%2C+100%2C+esquina+Passagem+Curi%C3%B3+%E2%80%93+Campan%C3%A1rio%2C+Diadema%2C+SP%2C+Brasil",
+      "origem": "admin"
+    },
+    {
+      "id": 6,
+      "nome": "Ecoponto DLU",
+      "icone": "reciclagem",
+      "tipo": "publico",
+      "premium": false,
+      "verificado": false,
+      "negocio_verificado": false,
+      "endereco": "Avenida Pirâmide, 844 – Jardim Inamar, Diadema, SP",
+      "latitude": -23.726087982272276,
+      "longitude": -46.608830921137844,
+      "horario": null,
+      "telefone": null,
+      "site": "https://portal.diadema.sp.gov.br/ecoponto/",
+      "imagem": null,
+      "categorias": [
+        {
+          "id": "eletronicos",
+          "remunerado": false
+        }
+      ],
+      "detalhes_residuos": "Funcionamento a confirmar: portal municipal informa suspensão temporária; notícia de 03/12/2026 lista atendimento. Recebe eletrônicos sem custo. Não recebe pilhas e baterias. Confirme eletrodomésticos grandes e lâmpadas. Coordenadas informadas pelo responsável, sem aferição independente.",
+      "servicos": [
+        "descarte_gratuito"
+      ],
+      "google_maps_url": "https://www.google.com/maps/search/?api=1&query=Ecoponto+DLU%2C+Avenida+Pir%C3%A2mide%2C+844+%E2%80%93+Jardim+Inamar%2C+Diadema%2C+SP%2C+Brasil",
+      "origem": "admin"
+    },
+    {
+      "id": 7,
+      "nome": "Ecoponto João Batista / Vila Popular",
+      "icone": "reciclagem",
+      "tipo": "publico",
+      "premium": false,
+      "verificado": false,
+      "negocio_verificado": false,
+      "endereco": "Rua João Batista Alves do Nascimento, 540 – Vila Nogueira, Diadema, SP",
+      "latitude": -23.692585,
+      "longitude": -46.598131,
+      "horario": "Seg–sex, 8h–16h; sáb, 8h–13h; exceto feriados",
+      "telefone": null,
+      "site": "https://portal.diadema.sp.gov.br/ecoponto/",
+      "imagem": null,
+      "categorias": [
+        {
+          "id": "eletronicos",
+          "remunerado": false
+        }
+      ],
+      "detalhes_residuos": "Recebe eletrônicos sem custo. Não recebe pilhas e baterias. Confirme previamente eletrodomésticos de grande porte e lâmpadas. Localização pelo endereço; entrada do coletor não confirmada.",
+      "servicos": [
+        "descarte_gratuito"
+      ],
+      "google_maps_url": "https://www.google.com/maps/search/?api=1&query=Ecoponto+Jo%C3%A3o+Batista+%2F+Vila+Popular%2C+Rua+Jo%C3%A3o+Batista+Alves+do+Nascimento%2C+540+%E2%80%93+Vila+Nogueira%2C+Diadema%2C+SP%2C+Brasil",
+      "origem": "admin"
+    },
+    {
+      "id": 8,
+      "nome": "Ecoponto Júpiter",
+      "icone": "reciclagem",
+      "tipo": "publico",
+      "premium": false,
+      "verificado": false,
+      "negocio_verificado": false,
+      "endereco": "Rua Júpiter, 237 – Serraria, Diadema, SP",
+      "latitude": -23.694601,
+      "longitude": -46.603777,
+      "horario": "Seg–sex, 8h–16h; sáb, 8h–13h; exceto feriados",
+      "telefone": null,
+      "site": "https://portal.diadema.sp.gov.br/ecoponto/",
+      "imagem": null,
+      "categorias": [
+        {
+          "id": "eletronicos",
+          "remunerado": false
+        }
+      ],
+      "detalhes_residuos": "Recebe eletrônicos sem custo. Não recebe pilhas e baterias. Confirme previamente eletrodomésticos de grande porte e lâmpadas. Localização aproximada; confirme antes de ir.",
+      "servicos": [
+        "descarte_gratuito"
+      ],
+      "google_maps_url": "https://www.google.com/maps/search/?api=1&query=Ecoponto+J%C3%BApiter%2C+Rua+J%C3%BApiter%2C+237+%E2%80%93+Serraria%2C+Diadema%2C+SP%2C+Brasil",
+      "origem": "admin"
+    },
+    {
+      "id": 9,
+      "nome": "Ecoponto Marginal Z",
+      "icone": "reciclagem",
+      "tipo": "publico",
+      "premium": false,
+      "verificado": false,
+      "negocio_verificado": false,
+      "endereco": "Avenida Daniel José de Carvalho, 330 – Parque Real, Diadema, SP",
+      "latitude": -23.699392,
+      "longitude": -46.623883,
+      "horario": "Seg–sex, 8h–16h; sáb, 8h–13h; exceto feriados",
+      "telefone": null,
+      "site": "https://portal.diadema.sp.gov.br/ecoponto/",
+      "imagem": null,
+      "categorias": [
+        {
+          "id": "eletronicos",
+          "remunerado": false
+        }
+      ],
+      "detalhes_residuos": "Recebe eletrônicos sem custo. Não recebe pilhas e baterias. Confirme previamente eletrodomésticos de grande porte e lâmpadas. Localização aproximada; confirme antes de ir.",
+      "servicos": [
+        "descarte_gratuito"
+      ],
+      "google_maps_url": "https://www.google.com/maps/search/?api=1&query=Ecoponto+Marginal+Z%2C+Avenida+Daniel+Jos%C3%A9+de+Carvalho%2C+330+%E2%80%93+Parque+Real%2C+Diadema%2C+SP%2C+Brasil",
+      "origem": "admin"
+    },
+    {
+      "id": 10,
+      "nome": "Ecoponto Maria Leonor / Parque Reid",
+      "icone": "reciclagem",
+      "tipo": "publico",
+      "premium": false,
+      "verificado": false,
+      "negocio_verificado": false,
+      "endereco": "Avenida Maria Leonor, sob o viaduto da Rodovia dos Imigrantes – Campanário, Diadema, SP",
+      "latitude": -23.670554,
+      "longitude": -46.619125,
+      "horario": "Seg–sex, 8h–16h; sáb, 8h–13h; exceto feriados",
+      "telefone": null,
+      "site": "https://portal.diadema.sp.gov.br/ecoponto/",
+      "imagem": null,
+      "categorias": [
+        {
+          "id": "eletronicos",
+          "remunerado": false
+        }
+      ],
+      "detalhes_residuos": "Recebe eletrônicos sem custo. Não recebe pilhas e baterias. Confirme previamente eletrodomésticos de grande porte e lâmpadas. Localização aproximada; confirme antes de ir.",
+      "servicos": [
+        "descarte_gratuito"
+      ],
+      "google_maps_url": "https://www.google.com/maps/search/?api=1&query=Ecoponto+Maria+Leonor+%2F+Parque+Reid%2C+Avenida+Maria+Leonor%2C+sob+o+viaduto+da+Rodovia+dos+Imigrantes+%E2%80%93+Campan%C3%A1rio%2C+Diadema%2C+SP%2C+Brasil",
+      "origem": "admin"
+    },
+    {
+      "id": 11,
+      "nome": "Ecoponto Nações",
+      "icone": "reciclagem",
+      "tipo": "publico",
+      "premium": false,
+      "verificado": false,
+      "negocio_verificado": false,
+      "endereco": "Rua Espanha, 414, esquina Avenida Dom João VI – Jardim das Nações, Taboão, Diadema, SP",
+      "latitude": -23.673483,
+      "longitude": -46.606445,
+      "horario": "Seg–sex, 8h–16h; sáb, 8h–13h; exceto feriados",
+      "telefone": null,
+      "site": "https://portal.diadema.sp.gov.br/ecoponto/",
+      "imagem": null,
+      "categorias": [
+        {
+          "id": "eletronicos",
+          "remunerado": false
+        }
+      ],
+      "detalhes_residuos": "Recebe eletrônicos sem custo. Não recebe pilhas e baterias. Confirme previamente eletrodomésticos de grande porte e lâmpadas. Localização aproximada; confirme antes de ir.",
+      "servicos": [
+        "descarte_gratuito"
+      ],
+      "google_maps_url": "https://www.google.com/maps/search/?api=1&query=Ecoponto+Na%C3%A7%C3%B5es%2C+Rua+Espanha%2C+414%2C+esquina+Avenida+Dom+Jo%C3%A3o+VI+%E2%80%93+Jardim+das+Na%C3%A7%C3%B5es%2C+Tabo%C3%A3o%2C+Diadema%2C+SP%2C+Brasil",
+      "origem": "admin"
+    },
+    {
+      "id": 12,
+      "nome": "Ecoponto Naval",
+      "icone": "reciclagem",
+      "tipo": "publico",
+      "premium": false,
+      "verificado": false,
+      "negocio_verificado": false,
+      "endereco": "Corredor ABD, esquina Avenida Engenheiro Otávio Manente – Vila São José, Diadema, SP",
+      "latitude": -23.672808318381374,
+      "longitude": -46.57811320434356,
+      "horario": null,
+      "telefone": null,
+      "site": "https://portal.diadema.sp.gov.br/ecoponto/",
+      "imagem": null,
+      "categorias": [
+        {
+          "id": "eletronicos",
+          "remunerado": false
+        }
+      ],
+      "detalhes_residuos": "Funcionamento a confirmar: portal municipal informa suspensão temporária; notícia de 03/12/2026 lista atendimento. Endereço divergente (portal cita Rua Beira Rio). Recebe eletrônicos segundo lista municipal. Confirme antes de ir. Coordenadas informadas pelo responsável, sem aferição independente.",
+      "servicos": [
+        "descarte_gratuito"
+      ],
+      "google_maps_url": "https://www.google.com/maps/search/?api=1&query=Ecoponto+Naval%2C+Corredor+ABD%2C+esquina+Avenida+Engenheiro+Ot%C3%A1vio+Manente+%E2%80%93+Vila+S%C3%A3o+Jos%C3%A9%2C+Diadema%2C+SP%2C+Brasil",
+      "origem": "admin"
+    },
+    {
+      "id": 13,
+      "nome": "Ecoponto Paulina",
+      "icone": "reciclagem",
+      "tipo": "publico",
+      "premium": false,
+      "verificado": false,
+      "negocio_verificado": false,
+      "endereco": "Rua Dourado, 265 – Eldorado, Diadema, SP",
+      "latitude": -23.727536,
+      "longitude": -46.616313,
+      "horario": "Seg–sex, 8h–16h; sáb, 8h–13h; exceto feriados",
+      "telefone": null,
+      "site": "https://portal.diadema.sp.gov.br/ecoponto/",
+      "imagem": null,
+      "categorias": [
+        {
+          "id": "eletronicos",
+          "remunerado": false
+        }
+      ],
+      "detalhes_residuos": "Recebe eletrônicos sem custo. Não recebe pilhas e baterias. Confirme previamente eletrodomésticos de grande porte e lâmpadas. Localização aproximada; confirme antes de ir.",
+      "servicos": [
+        "descarte_gratuito"
+      ],
+      "google_maps_url": "https://www.google.com/maps/search/?api=1&query=Ecoponto+Paulina%2C+Rua+Dourado%2C+265+%E2%80%93+Eldorado%2C+Diadema%2C+SP%2C+Brasil",
+      "origem": "admin"
+    },
+    {
+      "id": 14,
+      "nome": "Ecoponto Rufino",
+      "icone": "reciclagem",
+      "tipo": "publico",
+      "premium": false,
+      "verificado": false,
+      "negocio_verificado": false,
+      "endereco": "Estrada do Rufino, 1059 – Serraria, Diadema, SP",
+      "latitude": -23.702683,
+      "longitude": -46.616017,
+      "horario": "Seg–sex, 8h–16h; sáb, 8h–13h; exceto feriados",
+      "telefone": null,
+      "site": "https://portal.diadema.sp.gov.br/ecoponto/",
+      "imagem": null,
+      "categorias": [
+        {
+          "id": "eletronicos",
+          "remunerado": false
+        }
+      ],
+      "detalhes_residuos": "Recebe eletrônicos sem custo. Não recebe pilhas e baterias. Confirme previamente eletrodomésticos de grande porte e lâmpadas. Localização aproximada; confirme antes de ir.",
+      "servicos": [
+        "descarte_gratuito"
+      ],
+      "google_maps_url": "https://www.google.com/maps/search/?api=1&query=Ecoponto+Rufino%2C+Estrada+do+Rufino%2C+1059+%E2%80%93+Serraria%2C+Diadema%2C+SP%2C+Brasil",
+      "origem": "admin"
+    },
+    {
+      "id": 15,
+      "nome": "Ecoponto Vila Nova Conquista",
+      "icone": "reciclagem",
+      "tipo": "publico",
+      "premium": false,
+      "verificado": false,
+      "negocio_verificado": false,
+      "endereco": "Travessa ETCD, 210 – Vila Nova Conquista, Diadema, SP",
+      "latitude": -23.681133,
+      "longitude": -46.590375,
+      "horario": null,
+      "telefone": null,
+      "site": "https://portal.diadema.sp.gov.br/ecoponto/",
+      "imagem": null,
+      "categorias": [
+        {
+          "id": "eletronicos",
+          "remunerado": false
+        }
+      ],
+      "detalhes_residuos": "Funcionamento a confirmar: portal municipal informa suspensão temporária; notícia de 03/12/2026 lista atendimento. Recebe eletrônicos sem custo. Não recebe pilhas e baterias. Confirme previamente eletrodomésticos de grande porte e lâmpadas. Localização aproximada; confirme antes de ir.",
+      "servicos": [
+        "descarte_gratuito"
+      ],
+      "google_maps_url": "https://www.google.com/maps/search/?api=1&query=Ecoponto+Vila+Nova+Conquista%2C+Travessa+ETCD%2C+210+%E2%80%93+Vila+Nova+Conquista%2C+Diadema%2C+SP%2C+Brasil",
+      "origem": "admin"
+    },
+    {
+      "id": 16,
+      "nome": "Ecoponto Yamagata",
+      "icone": "reciclagem",
+      "tipo": "publico",
+      "premium": false,
+      "verificado": false,
+      "negocio_verificado": false,
+      "endereco": "Rua Yamagata, 51, esquina Rua Osaka – Jardim Canhema, Diadema, SP",
+      "latitude": -23.672388,
+      "longitude": -46.602419,
+      "horario": "Seg–sex, 8h–16h; sáb, 8h–13h; exceto feriados",
+      "telefone": null,
+      "site": "https://portal.diadema.sp.gov.br/ecoponto/",
+      "imagem": null,
+      "categorias": [
+        {
+          "id": "eletronicos",
+          "remunerado": false
+        }
+      ],
+      "detalhes_residuos": "Recebe eletrônicos sem custo. Não recebe pilhas e baterias. Confirme previamente eletrodomésticos de grande porte e lâmpadas.",
+      "servicos": [
+        "descarte_gratuito"
+      ],
+      "google_maps_url": "https://www.google.com/maps/search/?api=1&query=Ecoponto+Yamagata%2C+Rua+Yamagata%2C+51%2C+esquina+Rua+Osaka+%E2%80%93+Jardim+Canhema%2C+Diadema%2C+SP%2C+Brasil",
+      "origem": "admin"
+    },
+    {
+      "id": 17,
+      "nome": "WF Sucata Digital",
+      "icone": "reciclagem",
+      "tipo": "privado",
+      "premium": false,
+      "verificado": false,
+      "negocio_verificado": false,
+      "endereco": "Rua Afonso Monteiro da Cruz, 835 – Serraria, Diadema, SP",
+      "latitude": -23.705961,
+      "longitude": -46.614375,
+      "horario": null,
+      "telefone": "(11) 91179-1192",
+      "email": "contato@wfsucatadigital.com.br",
+      "site": "https://wfsucatadigital.com.br/",
+      "imagem": null,
+      "categorias": [
+        {
+          "id": "eletronicos",
           "remunerado": false
         },
         {
@@ -68,16 +474,539 @@
           "remunerado": false
         }
       ],
-      "detalhes_residuos": "Recebe lâmpadas intactas e pequenos eletrodomésticos sem custo. Para volumes maiores, consulte a disponibilidade de coleta agendada antes da entrega.",
+      "detalhes_residuos": "Coleta de eletrônicos e eletrodomésticos. Condições de gratuidade e retirada de itens grandes variam. Confirme atendimento presencial e agendamento.",
       "servicos": [
         "descarte_gratuito",
         "coleta_agendada"
       ],
+      "google_maps_url": "https://www.google.com/maps/search/?api=1&query=WF+Sucata+Digital%2C+Rua+Afonso+Monteiro+da+Cruz%2C+835+%E2%80%93+Serraria%2C+Diadema%2C+SP%2C+Brasil",
+      "origem": "admin"
+    },
+    {
+      "id": 18,
+      "nome": "Metallica Sucatas",
+      "icone": "reciclagem",
+      "tipo": "privado",
+      "premium": false,
+      "verificado": false,
+      "negocio_verificado": false,
+      "endereco": "Avenida Piraporinha, 1539 – Vila Nogueira, Diadema, SP",
+      "latitude": -23.691377,
+      "longitude": -46.588525,
+      "horario": null,
+      "telefone": "(11) 2375-5040",
+      "site": "https://www.metalicasucatas.com.br/",
+      "imagem": null,
+      "categorias": [
+        {
+          "id": "eletronicos",
+          "remunerado": true
+        },
+        {
+          "id": "pilhas",
+          "remunerado": true
+        }
+      ],
+      "detalhes_residuos": "Compra de sucatas eletrônicas e determinados tipos de baterias. Não implica compra de pilhas domésticas. Preço, retirada e atendimento a pessoas físicas sujeitos a consulta. Localização pelo endereço; entrada do coletor não confirmada.",
+      "servicos": [
+        "pagamento_residuo",
+        "coleta_agendada"
+      ],
+      "google_maps_url": "https://www.google.com/maps/search/?api=1&query=Metallica+Sucatas%2C+Avenida+Piraporinha%2C+1539+%E2%80%93+Vila+Nogueira%2C+Diadema%2C+SP%2C+Brasil",
+      "origem": "admin"
+    },
+    {
+      "id": 19,
+      "nome": "ATTO Recicla",
+      "icone": "eletronicos",
+      "tipo": "privado",
+      "premium": false,
+      "verificado": false,
+      "negocio_verificado": false,
+      "endereco": "Rua Georg Rexroth, 609 – bloco C, conjuntos 6, 7 e 8 – Jardim Padre Anchieta, Diadema, SP",
+      "latitude": -23.686768,
+      "longitude": -46.58892,
+      "horario": null,
+      "telefone": "(11) 3509-0340",
+      "email": "faleconosco@attorecicla.com.br",
+      "site": "https://attorecicla.com.br/",
+      "imagem": null,
+      "categorias": [
+        {
+          "id": "eletronicos",
+          "remunerado": true
+        }
+      ],
+      "detalhes_residuos": "Compra de materiais eletrônicos e logística reversa. Serviço voltado ao mercado empresarial; consulte condições para pequenas quantidades e entrega por pessoa física. Localização pelo endereço; entrada do coletor não confirmada.",
+      "servicos": [
+        "pagamento_residuo"
+      ],
+      "google_maps_url": "https://www.google.com/maps/search/?api=1&query=ATTO+Recicla%2C+Rua+Georg+Rexroth%2C+609+%E2%80%93+bloco+C%2C+conjuntos+6%2C+7+e+8+%E2%80%93+Jardim+Padre+Anchieta%2C+Diadema%2C+SP%2C+Brasil",
+      "origem": "admin"
+    },
+    {
+      "id": 20,
+      "nome": "EcoEnel – Assaí Piraporinha",
+      "icone": "eletronicos",
+      "tipo": "privado",
+      "premium": false,
+      "verificado": false,
+      "negocio_verificado": false,
+      "endereco": "Avenida Piraporinha, 1144 – Vila Nogueira, Diadema, SP",
+      "latitude": -23.689348,
+      "longitude": -46.59075,
+      "horario": "Ter–sáb, 8h–17h; intervalo 12h–13h",
+      "telefone": null,
+      "site": "https://www.enel.com.br/",
+      "imagem": null,
+      "categorias": [
+        {
+          "id": "eletronicos",
+          "remunerado": false
+        }
+      ],
+      "detalhes_residuos": "Recebe eletrônicos. O programa EcoEnel oferece benefícios na conta de energia para resíduos elegíveis; consulte se seu eletrônico se enquadra. Não equivale a pagamento em dinheiro. Localização pelo endereço; entrada do coletor não confirmada.",
+      "servicos": [
+        "descarte_gratuito"
+      ],
+      "google_maps_url": "https://www.google.com/maps/search/?api=1&query=EcoEnel+%E2%80%93+Assa%C3%AD+Piraporinha%2C+Avenida+Piraporinha%2C+1144+%E2%80%93+Vila+Nogueira%2C+Diadema%2C+SP%2C+Brasil",
+      "origem": "admin"
+    },
+    {
+      "id": 21,
+      "nome": "Coop – Diadema",
+      "icone": "reciclagem",
+      "tipo": "privado",
+      "premium": false,
+      "verificado": false,
+      "negocio_verificado": false,
+      "endereco": "Avenida Sete de Setembro, 200 – Vila Conceição, Diadema, SP",
+      "latitude": -23.692493,
+      "longitude": -46.61997,
+      "horario": null,
+      "telefone": null,
+      "site": "https://www.portalcoop.com.br/coop-faz-bem/coleta-de-eletronicos/",
+      "imagem": null,
+      "categorias": [
+        {
+          "id": "eletronicos",
+          "remunerado": false
+        },
+        {
+          "id": "pilhas",
+          "remunerado": false
+        }
+      ],
+      "detalhes_residuos": "Ponto de entrega de pequenos eletrônicos, pilhas e baterias. Confirme dimensões aceitas pelo coletor. Localização aproximada; confirme antes de ir.",
+      "servicos": [
+        "descarte_gratuito"
+      ],
+      "google_maps_url": "https://www.google.com/maps/search/?api=1&query=Coop+%E2%80%93+Diadema%2C+Avenida+Sete+de+Setembro%2C+200+%E2%80%93+Vila+Concei%C3%A7%C3%A3o%2C+Diadema%2C+SP%2C+Brasil",
+      "origem": "admin"
+    },
+    {
+      "id": 22,
+      "nome": "Vivo – Shopping Praça da Moça",
+      "icone": "reciclagem",
+      "tipo": "privado",
+      "premium": false,
+      "verificado": false,
+      "negocio_verificado": false,
+      "endereco": "Rua Manoel da Nóbrega, 712 – Shopping Praça da Moça, Centro, Diadema, SP",
+      "latitude": -23.69138,
+      "longitude": -46.62325,
+      "horario": null,
+      "telefone": null,
+      "site": "https://vivo.com.br/a-vivo/sustentabilidade/recicle",
+      "imagem": null,
+      "categorias": [
+        {
+          "id": "eletronicos",
+          "remunerado": false
+        },
+        {
+          "id": "pilhas",
+          "remunerado": false
+        }
+      ],
+      "detalhes_residuos": "Celulares, acessórios e baterias de celular; confirme outros tipos de pilhas e eletrônicos. Localização aproximada; confirme antes de ir.",
+      "servicos": [
+        "descarte_gratuito"
+      ],
+      "google_maps_url": "https://www.google.com/maps/search/?api=1&query=Vivo+%E2%80%93+Shopping+Pra%C3%A7a+da+Mo%C3%A7a%2C+Rua+Manoel+da+N%C3%B3brega%2C+712+%E2%80%93+Shopping+Pra%C3%A7a+da+Mo%C3%A7a%2C+Centro%2C+Diadema%2C+SP%2C+Brasil",
+      "origem": "admin"
+    },
+    {
+      "id": 23,
+      "nome": "Vivo – Centro",
+      "icone": "reciclagem",
+      "tipo": "privado",
+      "premium": false,
+      "verificado": false,
+      "negocio_verificado": false,
+      "endereco": "Rua São Judas Tadeu, 78 – Centro, Diadema, SP",
+      "latitude": -23.68723,
+      "longitude": -46.625365,
+      "horario": null,
+      "telefone": null,
+      "site": "https://vivo.com.br/a-vivo/sustentabilidade/recicle",
+      "imagem": null,
+      "categorias": [
+        {
+          "id": "eletronicos",
+          "remunerado": false
+        },
+        {
+          "id": "pilhas",
+          "remunerado": false
+        }
+      ],
+      "detalhes_residuos": "Celulares, acessórios e baterias de celular. Confirme a operação do coletor na unidade antes da visita.",
+      "servicos": [
+        "descarte_gratuito"
+      ],
+      "google_maps_url": "https://www.google.com/maps/search/?api=1&query=Vivo+%E2%80%93+Centro%2C+Rua+S%C3%A3o+Judas+Tadeu%2C+78+%E2%80%93+Centro%2C+Diadema%2C+SP%2C+Brasil",
+      "origem": "admin"
+    },
+    {
+      "id": 24,
+      "nome": "Claro – Shopping Praça da Moça",
+      "icone": "reciclagem",
+      "tipo": "privado",
+      "premium": false,
+      "verificado": false,
+      "negocio_verificado": false,
+      "endereco": "Rua Manoel da Nóbrega, 712 – Shopping Praça da Moça, Centro, Diadema, SP",
+      "latitude": -23.69138,
+      "longitude": -46.62325,
+      "horario": null,
+      "telefone": null,
+      "site": "https://www.claro.com.br/institucional/claro-recicla",
+      "imagem": null,
+      "categorias": [
+        {
+          "id": "eletronicos",
+          "remunerado": false
+        },
+        {
+          "id": "pilhas",
+          "remunerado": false
+        }
+      ],
+      "detalhes_residuos": "Celulares, acessórios e baterias de celular. Confirme outros materiais com a unidade. Localização aproximada; confirme antes de ir.",
+      "servicos": [
+        "descarte_gratuito"
+      ],
+      "google_maps_url": "https://www.google.com/maps/search/?api=1&query=Claro+%E2%80%93+Shopping+Pra%C3%A7a+da+Mo%C3%A7a%2C+Rua+Manoel+da+N%C3%B3brega%2C+712+%E2%80%93+Shopping+Pra%C3%A7a+da+Mo%C3%A7a%2C+Centro%2C+Diadema%2C+SP%2C+Brasil",
+      "origem": "admin"
+    },
+    {
+      "id": 26,
+      "nome": "Claro FW Telefonia – Shopping Diadema",
+      "icone": "reciclagem",
+      "tipo": "privado",
+      "premium": false,
+      "verificado": false,
+      "negocio_verificado": false,
+      "endereco": "Estrada do Rufino, 735 – loja 26, Serraria, Diadema, SP",
+      "latitude": -23.70438,
+      "longitude": -46.61751,
+      "horario": null,
+      "telefone": "(11) 91487-2335",
+      "site": "https://www.claro.com.br/institucional/claro-recicla",
+      "imagem": null,
+      "categorias": [
+        {
+          "id": "eletronicos",
+          "remunerado": false
+        },
+        {
+          "id": "pilhas",
+          "remunerado": false
+        }
+      ],
+      "detalhes_residuos": "Celulares, acessórios e baterias de celular. Confirme a disponibilidade do coletor na loja. Localização aproximada; confirme antes de ir.",
+      "servicos": [
+        "descarte_gratuito"
+      ],
+      "google_maps_url": "https://www.google.com/maps/search/?api=1&query=Claro+FW+Telefonia+%E2%80%93+Shopping+Diadema%2C+Estrada+do+Rufino%2C+735+%E2%80%93+loja+26%2C+Serraria%2C+Diadema%2C+SP%2C+Brasil",
+      "origem": "admin"
+    },
+    {
+      "id": 27,
+      "nome": "C&A – Shopping Praça da Moça",
+      "icone": "reciclagem",
+      "tipo": "privado",
+      "premium": false,
+      "verificado": false,
+      "negocio_verificado": false,
+      "endereco": "Rua Manoel da Nóbrega, 712 – Shopping Praça da Moça, Centro, Diadema, SP",
+      "latitude": -23.69138,
+      "longitude": -46.62325,
+      "horario": null,
+      "telefone": null,
+      "site": "https://sustentabilidade.cea.com.br/pt-br/Iniciativas/Paginas/LixoEletronico.aspx",
+      "imagem": null,
+      "categorias": [
+        {
+          "id": "eletronicos",
+          "remunerado": false
+        },
+        {
+          "id": "pilhas",
+          "remunerado": false
+        }
+      ],
+      "detalhes_residuos": "Programa de recebimento de pequenos resíduos eletrônicos, celulares, pilhas e baterias. Confirme tipos e dimensões aceitas. Localização aproximada; confirme antes de ir.",
+      "servicos": [
+        "descarte_gratuito"
+      ],
+      "google_maps_url": "https://www.google.com/maps/search/?api=1&query=C%26A+%E2%80%93+Shopping+Pra%C3%A7a+da+Mo%C3%A7a%2C+Rua+Manoel+da+N%C3%B3brega%2C+712+%E2%80%93+Shopping+Pra%C3%A7a+da+Mo%C3%A7a%2C+Centro%2C+Diadema%2C+SP%2C+Brasil",
+      "origem": "admin"
+    },
+    {
+      "id": 28,
+      "nome": "Centro de Reabilitação Lucy Montoro – Diadema",
+      "icone": "reciclagem",
+      "tipo": "publico",
+      "premium": false,
+      "verificado": false,
+      "negocio_verificado": false,
+      "endereco": "Avenida Antônio Piranga, 700 – 2º andar, Quarteirão da Saúde, Centro, Diadema, SP",
+      "latitude": -23.686248,
+      "longitude": -46.618424,
+      "horario": "Seg–sex, 7h–19h (horário da unidade)",
+      "telefone": "(11) 4240-5000",
+      "site": "https://redelucymontoro.org.br/apresentacao/capital/diadema/",
+      "imagem": null,
+      "categorias": [
+        {
+          "id": "eletronicos",
+          "remunerado": false
+        },
+        {
+          "id": "eletrodomesticos",
+          "remunerado": false
+        }
+      ],
+      "detalhes_residuos": "PEV de pequenos eletroeletrônicos, conforme programa da FUABC. Confirme acesso de visitantes e horário específico do coletor. Localização pelo endereço; entrada do coletor não confirmada.",
+      "servicos": [
+        "descarte_gratuito"
+      ],
+      "google_maps_url": "https://www.google.com/maps/search/?api=1&query=Centro+de+Reabilita%C3%A7%C3%A3o+Lucy+Montoro+%E2%80%93+Diadema%2C+Avenida+Ant%C3%B4nio+Piranga%2C+700+%E2%80%93+2%C2%BA+andar%2C+Quarteir%C3%A3o+da+Sa%C3%BAde%2C+Centro%2C+Diadema%2C+SP%2C+Brasil",
+      "origem": "admin"
+    },
+    {
+      "id": 29,
+      "nome": "Magazine Luiza – Centro",
+      "icone": "reciclagem",
+      "tipo": "privado",
+      "premium": false,
+      "verificado": false,
+      "negocio_verificado": false,
+      "endereco": "Avenida São José, 212 – Centro, Diadema, SP",
+      "latitude": -23.687688,
+      "longitude": -46.626469,
+      "horario": null,
+      "telefone": "(11) 4055-7100",
+      "site": "https://lojas.magazineluiza.com.br/filiais/514/diadema",
+      "imagem": null,
+      "categorias": [
+        {
+          "id": "eletronicos",
+          "remunerado": false
+        },
+        {
+          "id": "eletrodomesticos",
+          "remunerado": false
+        }
+      ],
+      "detalhes_residuos": "Loja divulga ponto de lixo eletrônico. Consulte a equipe antes de levar eletrodomésticos de grande porte.",
+      "servicos": [
+        "descarte_gratuito"
+      ],
+      "google_maps_url": "https://www.google.com/maps/search/?api=1&query=Magazine+Luiza+%E2%80%93+Centro%2C+Avenida+S%C3%A3o+Jos%C3%A9%2C+212+%E2%80%93+Centro%2C+Diadema%2C+SP%2C+Brasil",
+      "origem": "admin"
+    },
+    {
+      "id": 30,
+      "nome": "Magazine Luiza – Shopping Praça da Moça",
+      "icone": "reciclagem",
+      "tipo": "privado",
+      "premium": false,
+      "verificado": false,
+      "negocio_verificado": false,
+      "endereco": "Rua Manoel da Nóbrega, 712 – Shopping Praça da Moça, Centro, Diadema, SP",
+      "latitude": -23.69138,
+      "longitude": -46.62325,
+      "horario": null,
+      "telefone": null,
+      "site": "https://especiais.magazineluiza.com.br/sustentavel/",
+      "imagem": null,
+      "categorias": [
+        {
+          "id": "eletronicos",
+          "remunerado": false
+        },
+        {
+          "id": "eletrodomesticos",
+          "remunerado": false
+        }
+      ],
+      "detalhes_residuos": "Programa de descarte de eletroeletrônicos. Confirme a disponibilidade do coletor nesta loja e condições para itens grandes. Localização aproximada; confirme antes de ir.",
+      "servicos": [
+        "descarte_gratuito"
+      ],
+      "google_maps_url": "https://www.google.com/maps/search/?api=1&query=Magazine+Luiza+%E2%80%93+Shopping+Pra%C3%A7a+da+Mo%C3%A7a%2C+Rua+Manoel+da+N%C3%B3brega%2C+712+%E2%80%93+Shopping+Pra%C3%A7a+da+Mo%C3%A7a%2C+Centro%2C+Diadema%2C+SP%2C+Brasil",
+      "origem": "admin"
+    },
+    {
+      "id": 31,
+      "nome": "SENAI Manuel Garcia Filho",
+      "icone": "reciclagem",
+      "tipo": "privado",
+      "premium": false,
+      "verificado": false,
+      "negocio_verificado": false,
+      "endereco": "Rua Guatemala, 19 – Jardim Canhema, Diadema, SP",
+      "latitude": -23.679102,
+      "longitude": -46.610442,
+      "horario": null,
+      "telefone": "(11) 4070-8950",
+      "site": "https://www.sp.senai.br/unidade/diadema/",
+      "imagem": null,
+      "categorias": [
+        {
+          "id": "eletronicos",
+          "remunerado": false
+        },
+        {
+          "id": "pilhas",
+          "remunerado": false
+        }
+      ],
+      "detalhes_residuos": "Ponto de coleta listado pela Green Eletron. Confirme acesso de visitantes e tipos de eletrônicos aceitos.",
+      "servicos": [
+        "descarte_gratuito"
+      ],
+      "google_maps_url": "https://www.google.com/maps/search/?api=1&query=SENAI+Manuel+Garcia+Filho%2C+Rua+Guatemala%2C+19+%E2%80%93+Jardim+Canhema%2C+Diadema%2C+SP%2C+Brasil",
+      "origem": "admin"
+    },
+    {
+      "id": 32,
+      "nome": "Casas Bahia – Piraporinha",
+      "icone": "pilhas",
+      "tipo": "privado",
+      "premium": false,
+      "verificado": false,
+      "negocio_verificado": false,
+      "endereco": "Praça Bom Jesus de Piraporinha, 307 – Piraporinha, Diadema, SP",
+      "latitude": -23.691445,
+      "longitude": -46.581119,
+      "horario": null,
+      "telefone": null,
+      "site": null,
+      "imagem": null,
+      "categorias": [
+        {
+          "id": "pilhas",
+          "remunerado": false
+        }
+      ],
+      "detalhes_residuos": "PEV de pilhas e baterias portáteis listado pela Green Eletron. Confirme se o coletor continua disponível antes da entrega.",
+      "servicos": [
+        "descarte_gratuito"
+      ],
+      "google_maps_url": "https://www.google.com/maps/search/?api=1&query=Casas+Bahia+%E2%80%93+Piraporinha%2C+Pra%C3%A7a+Bom+Jesus+de+Piraporinha%2C+307+%E2%80%93+Piraporinha%2C+Diadema%2C+SP%2C+Brasil",
+      "origem": "admin"
+    },
+    {
+      "id": 33,
+      "nome": "Mercado Extra – Piraporinha",
+      "icone": "pilhas",
+      "tipo": "privado",
+      "premium": false,
+      "verificado": false,
+      "negocio_verificado": false,
+      "endereco": "Praça Bom Jesus de Piraporinha, 425 – Piraporinha, Diadema, SP",
+      "latitude": -23.690772,
+      "longitude": -46.580587,
+      "horario": null,
+      "telefone": null,
+      "site": null,
+      "imagem": null,
+      "categorias": [
+        {
+          "id": "pilhas",
+          "remunerado": false
+        }
+      ],
+      "detalhes_residuos": "PEV de pilhas e baterias portáteis listado pela Green Eletron. Confirme se o coletor continua disponível antes da entrega.",
+      "servicos": [
+        "descarte_gratuito"
+      ],
+      "google_maps_url": "https://www.google.com/maps/search/?api=1&query=Mercado+Extra+%E2%80%93+Piraporinha%2C+Pra%C3%A7a+Bom+Jesus+de+Piraporinha%2C+425+%E2%80%93+Piraporinha%2C+Diadema%2C+SP%2C+Brasil",
+      "origem": "admin"
+    },
+    {
+      "id": 34,
+      "nome": "Mini Extra – Conceição",
+      "icone": "pilhas",
+      "tipo": "privado",
+      "premium": false,
+      "verificado": false,
+      "negocio_verificado": false,
+      "endereco": "Rua Martim Afonso, 350 – Conceição, Diadema, SP, CEP 09911-550",
+      "latitude": -23.693525858411363,
+      "longitude": -46.61813547550697,
+      "horario": null,
+      "telefone": null,
+      "site": null,
+      "imagem": null,
+      "categorias": [
+        {
+          "id": "pilhas",
+          "remunerado": false
+        }
+      ],
+      "detalhes_residuos": "PEV de pilhas e baterias portáteis listado pela Green Eletron. Confirme se o coletor continua disponível antes da entrega.",
+      "servicos": [
+        "descarte_gratuito"
+      ],
+      "google_maps_url": "https://www.google.com/maps/search/?api=1&query=Mini+Extra+%E2%80%93+Concei%C3%A7%C3%A3o%2C+Rua+Martim+Afonso%2C+350+%E2%80%93+Concei%C3%A7%C3%A3o%2C+Diadema%2C+SP%2C+Brasil",
+      "origem": "admin"
+    },
+    {
+      "id": 35,
+      "nome": "Sodimac Dicico – Diadema",
+      "icone": "reciclagem",
+      "tipo": "privado",
+      "premium": false,
+      "verificado": false,
+      "negocio_verificado": false,
+      "endereco": "Avenida Piraporinha, 50 – Fábio Esquivel, Diadema, SP",
+      "latitude": -23.680713,
+      "longitude": -46.596007,
+      "horario": "Seg–sáb, 7h30–21h; dom e feriados, 8h–20h (horário da loja)",
+      "telefone": null,
+      "site": "https://www.sodimac.com.br/sodimac-br/content/sodimac-dicico-diadema",
+      "imagem": null,
+      "categorias": [
+        {
+          "id": "lampadas",
+          "remunerado": false
+        }
+      ],
+      "detalhes_residuos": "PEV de lâmpadas fluorescentes listado no eCycle e em relatório Reciclus de 2023. Confirme funcionamento do coletor, tipos e limite por pessoa antes da entrega.",
+      "servicos": [
+        "descarte_gratuito"
+      ],
+      "google_maps_url": "https://www.google.com/maps/search/?api=1&query=Sodimac+Dicico+%E2%80%93+Diadema%2C+Avenida+Piraporinha%2C+50+%E2%80%93+F%C3%A1bio+Esquivel%2C+Diadema%2C+SP%2C+Brasil",
       "origem": "admin"
     }
   ],
   "pagina": 1,
-  "tamanho": 20,
-  "total": 2,
+  "tamanho": 34,
+  "total": 34,
   "incluir_pontos_demo": true
 }

@@ -114,15 +114,22 @@ pela API ficam para etapas separadas.
 `index.js` registra `App.js`, que escolhe uma tela por vez. `screens/` contém
 as telas; `components/` contém mapa, cartões e controles repetidos.
 `data/pontos-demo.json` e `data/avaliacoes/` são cópias dos exemplos da web.
-`../../ecopoints.json`, na raiz do repositório, é a base offline comum para os
-EcoPontos incluídos pela equipe. O app a importa diretamente; o site usa uma
+`../../ecopoints.json`, na raiz do repositório, é a base offline comum com
+34 EcoPontos de Diadema. O app a importa diretamente; o site usa uma
 cópia estática gerada por `node frontend/web/js/import-data.js`.
 Para acrescentar um EcoPonto à demonstração, adicione um objeto completo ao
-array `itens`, atribua um ID positivo e único e atualize `total`. O ID
+array `itens`, atribua um ID positivo e único e atualize `total` e `tamanho`.
+O ID
 identifica o EcoPonto no futuro banco, não o funcionário que o cadastrou.
 Use `origem: "admin"` em cada registro. Para retirar os seis EcoPontos
 fictícios antigos de uma publicação com dados reais, defina
 `incluir_pontos_demo` como `false` na base comum.
+No momento, `incluir_pontos_demo` está ativo: os seis exemplos fictícios
+aparecem com `(demo)` no nome. Omita `email` quando indisponível; os cartões
+escondem o campo ausente. Na tela de detalhes, “Como chegar” abre uma rota no
+Google Maps quando `google_maps_url` contém um link completo de busca, lugar
+ou rota com destino; sem esse link, o botão fica desativado. Links encurtados
+não contêm um destino legível sem uma consulta externa.
 A interface preserva esses IDs nos cartões, links e avaliações. Ao importar
 os registros no banco, preserve os IDs e evite colisões com os exemplos
 fictícios (`201` a `206`). As avaliações desses registros começam

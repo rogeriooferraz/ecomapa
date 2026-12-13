@@ -1,6 +1,8 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import {
+  Alert,
   Image,
+  Linking,
   ScrollView,
   Text,
   useWindowDimensions,
@@ -12,14 +14,15 @@ import {
   pointPictureHeight,
   Rating,
 } from "../components/PointCard";
-import { businessAge, pictureFor, services } from "../data/points";
+import { businessAge, directionsUrl, pictureFor, services } from "../data/points";
 import styles, { colors } from "../styles";
 
-export default function Point({ point, onMap, onReview }) {
+export default function Point({ point, onReview }) {
   const { width } = useWindowDimensions();
   const photoHeight = pointPictureHeight(width);
   const picture = pictureFor(point);
   const age = businessAge(point.data_abertura);
+  const directions = directionsUrl(point.google_maps_url, point);
   return (
     <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
       <Text style={styles.eyebrow}>SOBRE O ECOPONTO</Text>
@@ -63,7 +66,9 @@ export default function Point({ point, onMap, onReview }) {
           <Rating point={point} onPress={onReview} />
           {age && <Text style={styles.meta}>{age}</Text>}
           <Text style={styles.body}>{point.endereco}</Text>
-          <Text style={styles.secondary}>{point.horario}</Text>
+          {point.horario && (
+            <Text style={styles.secondary}>{point.horario}</Text>
+          )}
           {point.telefone && (
             <Text style={styles.secondary}>Telefone: {point.telefone}</Text>
           )}
@@ -90,11 +95,11 @@ export default function Point({ point, onMap, onReview }) {
             </>
           )}
           <View style={styles.actions}>
-            {point.latitude != null && (
-              <Button outline icon="map-marker" onPress={onMap}>
-                Mapa
-              </Button>
-            )}
+            <Button outline icon="directions" onPress={directions ? () =>
+              Linking.openURL(directions).catch(() =>
+                Alert.alert("Não foi possível abrir o Google Maps")) : undefined}>
+              Como chegar
+            </Button>
             <Button icon="star-outline" onPress={onReview}>
               Avaliar
             </Button>

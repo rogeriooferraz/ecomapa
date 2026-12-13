@@ -509,6 +509,31 @@ function atualizarMarcadores() {
   }
 }
 
+function ajustarMapaAosFiltros() {
+  const filtrosAtivos =
+    estado.busca.trim() ||
+    estado.categorias.length ||
+    estado.tipos.length ||
+    estado.servicos.length ||
+    estado.melhoresParceiros ||
+    estado.negociosVerificados;
+  if (!mapa || !filtrosAtivos) return;
+  const coordenadas = pontosFiltrados()
+    .map((ponto) => modelo.coordenadasDoPonto(ponto))
+    .filter(Boolean);
+  if (!coordenadas.length) return;
+  const margem = Math.min(90, Math.max(80, Math.round(mapa.getSize().x * 0.22)));
+  mapa.fitBounds(L.latLngBounds(coordenadas), {
+    padding: [margem, margem],
+    maxZoom: 16,
+    animate: false,
+  });
+  const centro = mapa.getCenter();
+  estado.mapCenter = [centro.lat, centro.lng];
+  estado.mapZoom = mapa.getZoom();
+  guardarEstado();
+}
+
 function estadoDaUrl() {
   const partes = location.hash.replace(/^#/, "").split("/");
   let vista = ["map", "list", "detail", "review"].includes(partes[0])
@@ -616,12 +641,19 @@ function renderizarDetalhes(ponto) {
     informacoes(ponto, true),
   );
   const acoes = elemento("div", "inner-actions");
-  if (modelo.coordenadasDoPonto(ponto))
-    acoes.append(
-      botao("⌖ Ver no mapa", "action-button primary", () =>
-        navegar("map", ponto.id),
-      ),
-    );
+  const urlDirecoes = modelo.urlComoChegar(ponto.google_maps_url, modelo.coordenadasDoPonto(ponto));
+  if (urlDirecoes) {
+    const chegar = elemento("a", "action-button primary", "Como chegar");
+    chegar.href = urlDirecoes;
+    chegar.target = "_blank";
+    chegar.rel = "noopener noreferrer";
+    chegar.setAttribute("aria-label", "Como chegar (abre o Google Maps em nova aba)");
+    acoes.append(chegar);
+  } else {
+    const chegar = botao("Como chegar", "action-button primary", () => {});
+    chegar.disabled = true;
+    acoes.append(chegar);
+  }
   const avaliar = botao(" Avaliar este EcoPonto", "action-button", () =>
     navegar("review", ponto.id),
   );
@@ -825,7 +857,7 @@ function renderizarAvaliacoes(ponto) {
   destino.replaceChildren(botaoVoltar(), cartao);
 }
 
-function renderizar(gerenciarFoco, restaurarScroll = false) {
+function renderizar(gerenciarFoco, restaurarScroll = false, ajustarFiltros = false) {
   const vista = ["map", "list", "detail", "review"].includes(estado.view)
     ? estado.view
     : "map";
@@ -863,12 +895,13 @@ function renderizar(gerenciarFoco, restaurarScroll = false) {
     : "Busque EcoPontos e refine com os filtros";
   if (explorando && mapa)
     requestAnimationFrame(() => {
-      mapa.invalidateSize();
-      if (Array.isArray(estado.mapCenter))
+      if (!ajustarFiltros) mapa.invalidateSize();
+      if (!ajustarFiltros && Array.isArray(estado.mapCenter))
         mapa.setView(estado.mapCenter, estado.mapZoom || 14, {
           animate: false,
         });
       atualizarMarcadores();
+      if (ajustarFiltros) ajustarMapaAosFiltros();
       if (
         estado.popupOpen &&
         marcadores.has(estado.id) &&
@@ -965,7 +998,7 @@ for (const id of ["busca"]) {
     estado.id = null;
     estado.popupOpen = false;
     guardarEstado();
-    renderizar(false);
+    renderizar(false, false, true);
   });
 }
 for (const input of document.querySelectorAll(
@@ -976,7 +1009,7 @@ for (const input of document.querySelectorAll(
     estado.id = null;
     estado.popupOpen = false;
     guardarEstado();
-    renderizar(false);
+    renderizar(false, false, true);
   });
 }
 $("alternar-filtros").addEventListener("click", () => {

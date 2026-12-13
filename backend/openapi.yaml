@@ -966,6 +966,12 @@ components:
           maxLength: 254
           format: email
           description: E-mail público de contato, omitido quando indisponível.
+        google_maps_url:
+          type: [string, "null"]
+          maxLength: 2048
+          format: uri
+          pattern: '^https://[^/@?#\s]+(?:[/?#][^\u0000-\u001F\u007F-\u009F]*)?(?![\s\S])'
+          description: Referência externa ao local, quando disponível; não garante ficha ou posição verificada.
         site:
           type: [string, "null"]
           maxLength: 2048

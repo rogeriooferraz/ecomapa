@@ -27,10 +27,10 @@ export function Button({
         <MaterialCommunityIcons
           name={icon}
           size={18}
-          color={outline ? colors.green : "#fff"}
+          color={disabled ? colors.secondary : outline ? colors.green : "#fff"}
         />
       )}
-      <Text style={[styles.buttonText, outline && styles.buttonOutlineText]}>
+      <Text style={[styles.buttonText, outline && styles.buttonOutlineText, disabled && styles.buttonDisabledText]}>
         {children}
       </Text>
     </Pressable>

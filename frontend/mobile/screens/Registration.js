@@ -87,6 +87,9 @@ export default function Registration({ goHome }) {
           optional
           keyboardType="url"
         />
+        <Text style={styles.secondary}>
+          Use o link completo do Google Maps para habilitar “Como chegar”; links encurtados não servem
+        </Text>
         <FormField
           label="Site"
           placeholder="https://"

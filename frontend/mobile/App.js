@@ -118,7 +118,6 @@ export default function App() {
         {screen === "point" && point && (
           <Point
             point={point}
-            onMap={() => setScreen("home")}
             onReview={() => openReview(point)}
           />
         )}

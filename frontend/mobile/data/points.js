@@ -30,6 +30,38 @@ export const reviews = {
 
 export const currencySymbol = "R$";
 
+export function directionsUrl(value, point = null) {
+  if (typeof value !== "string" || value.length > 2048) return null;
+  try {
+    const source = new URL(value);
+    if (source.protocol !== "https:" ||
+        !["www.google.com", "maps.google.com", "google.com"].includes(source.hostname) ||
+        source.username || source.password || source.port) return null;
+    let destination = null;
+    if (source.pathname === "/maps/search/" || source.pathname === "/maps/search")
+      destination = source.searchParams.get("query");
+    else if (source.pathname === "/maps/dir/" || source.pathname === "/maps/dir")
+      destination = source.searchParams.get("destination");
+    else if (source.pathname.startsWith("/maps/place/")) {
+      const location = source.pathname.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/);
+      const latitude = location ? Number(location[1]) : point?.latitude;
+      const longitude = location ? Number(location[2]) : point?.longitude;
+      if (Number.isFinite(latitude) && Number.isFinite(longitude) &&
+          Math.abs(latitude) <= 90 && Math.abs(longitude) <= 180)
+        destination = `${latitude},${longitude}`;
+    }
+    else if (["/", "/maps", "/maps/"].includes(source.pathname))
+      destination = source.searchParams.get("q");
+    if (!destination?.trim()) return null;
+    const url = new URL("https://www.google.com/maps/dir/");
+    url.searchParams.set("api", "1");
+    url.searchParams.set("destination", destination.trim());
+    return url.href.length <= 2048 ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
 export const categories = [
   { id: "pilhas", name: "Pilhas e baterias", icon: "battery" },
   { id: "lampadas", name: "Lâmpadas", icon: "lightbulb-outline" },
@@ -175,8 +207,9 @@ export function sortPoints(list, order, origin) {
   return [...list].sort((a, b) => {
     if (order === "nome") return a.nome.localeCompare(b.nome, "pt-BR");
     if (order === "avaliacao")
-      return (b.avaliacao.media || 0) - (a.avaliacao.media || 0);
-    if (order === "avaliacoes") return b.avaliacao.total - a.avaliacao.total;
+      return (b.avaliacao?.media ?? -1) - (a.avaliacao?.media ?? -1);
+    if (order === "avaliacoes")
+      return (b.avaliacao?.total ?? -1) - (a.avaliacao?.total ?? -1);
     if (order === "tempo")
       return (a.data_abertura || "9999").localeCompare(
         b.data_abertura || "9999",

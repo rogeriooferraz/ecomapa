@@ -912,6 +912,7 @@ a {
   color: var(--deep);
   font-size: 12px;
   font-weight: 800;
+  text-decoration: none;
 }
 .action-button:hover {
   background: var(--pale);
@@ -923,6 +924,12 @@ a {
 }
 .action-button.primary:hover {
   background: var(--deep);
+}
+.action-button:disabled {
+  background: #e7ece8;
+  border-color: #d7e4da;
+  color: var(--muted);
+  cursor: not-allowed;
 }
 .empty-state {
   margin: 0 24px 24px;

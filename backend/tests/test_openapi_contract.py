@@ -244,6 +244,10 @@ def test_ponto_publico_exige_coordenadas_em_par(spec):
     assert not published.is_valid({**point, "icone": "javascript"})
     assert not published.is_valid({**point, "imagem": "http://example.invalid/a.svg"})
     assert not published.is_valid({**point, "premium": True, "negocio_verificado": False})
+    published.validate({**point, "google_maps_url": "https://www.google.com/maps/search/?api=1&query=Diadema"})
+    published.validate({**point, "google_maps_url": None})
+    assert not published.is_valid({**point, "google_maps_url": "http://www.google.com/maps/search/?api=1"})
+    assert not published.is_valid({**point, "email": None})
 
 
 def test_filtros_de_parceria_e_negocio_verificado(spec):

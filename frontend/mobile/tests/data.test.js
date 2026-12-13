@@ -9,6 +9,16 @@ const mobileCnpj = require("../data/cnpj");
 const webCnpj = require("../../web/js/cnpj");
 const { createMapRestore } = require("../data/mapRestore");
 
+test("detalhes oferecem rota somente com link válido do Google Maps", () => {
+  const point = fs.readFileSync(path.join(mobile, "screens/Point.js"), "utf8");
+  const data = fs.readFileSync(path.join(mobile, "data/points.js"), "utf8");
+  assert.match(point, /directionsUrl\(point\.google_maps_url, point\)/);
+  assert.match(point, /Linking\.openURL\(directions\)/);
+  assert.match(point, /Como chegar/);
+  assert.match(point, /onPress=\{directions \?/);
+  assert.match(data, /https:\/\/www\.google\.com\/maps\/dir\//);
+});
+
 test("tela Sobre mantém uma apresentação concisa", () => {
   const about = fs.readFileSync(path.join(mobile, "screens/About.js"), "utf8");
   const home = fs.readFileSync(path.join(mobile, "screens/Home.js"), "utf8");
@@ -149,10 +159,13 @@ test("os exemplos mobile usam os mesmos EcoPontos e avaliações da web", () => 
   );
   assert.deepEqual(mobilePoints, webPoints);
   const sharedAdmin = JSON.parse(fs.readFileSync(path.join(mobile, "../../ecopoints.json"), "utf8"));
-  assert.ok(sharedAdmin.itens.length >= 2);
-  assert.deepEqual(sharedAdmin.itens.map((point) => point.id), [1, 2]);
-  assert.equal(typeof sharedAdmin.incluir_pontos_demo, "boolean");
+  assert.ok(sharedAdmin.itens.length >= 34);
+  assert.equal(new Set(sharedAdmin.itens.map((point) => point.id)).size, sharedAdmin.itens.length);
+  assert.equal(sharedAdmin.incluir_pontos_demo, true);
   assert.ok(sharedAdmin.itens.every((point) => point.origem === "admin"));
+  assert.ok(sharedAdmin.itens.every((point) => !Object.hasOwn(point, "email") || typeof point.email === "string"));
+  assert.ok(sharedAdmin.itens.every((point) => point.google_maps_url?.startsWith("https://")));
+  assert.ok(mobilePoints.itens.every((point) => point.nome.endsWith(" (demo)")));
   assert.match(fs.readFileSync(path.join(mobile, "data/points.js"), "utf8"), /\.\.\/\.\.\/\.\.\/ecopoints\.json/);
   for (const point of mobilePoints.itens) {
     const file = `avaliacoes/${point.id}.json`;

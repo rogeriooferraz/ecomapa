@@ -1,4 +1,37 @@
 (function (root) {
+  function urlComoChegar(valor, coordenadas = null) {
+    if (typeof valor !== "string" || valor.length > 2048) return null;
+    try {
+      const origem = new URL(valor);
+      if (
+        origem.protocol !== "https:" ||
+        !["www.google.com", "maps.google.com", "google.com"].includes(origem.hostname) ||
+        origem.username || origem.password || origem.port
+      ) return null;
+      let destino = null;
+      if (origem.pathname === "/maps/search/" || origem.pathname === "/maps/search")
+        destino = origem.searchParams.get("query");
+      else if (origem.pathname === "/maps/dir/" || origem.pathname === "/maps/dir")
+        destino = origem.searchParams.get("destination");
+      else if (origem.pathname.startsWith("/maps/place/")) {
+        const local = origem.pathname.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/);
+        const par = local ? [Number(local[1]), Number(local[2])] : coordenadas;
+        if (Array.isArray(par) && Number.isFinite(par[0]) && Number.isFinite(par[1]) &&
+            Math.abs(par[0]) <= 90 && Math.abs(par[1]) <= 180)
+          destino = `${par[0]},${par[1]}`;
+      }
+      else if (["/", "/maps", "/maps/"].includes(origem.pathname))
+        destino = origem.searchParams.get("q");
+      if (!destino?.trim()) return null;
+      const url = new URL("https://www.google.com/maps/dir/");
+      url.searchParams.set("api", "1");
+      url.searchParams.set("destination", destino.trim());
+      return url.href.length <= 2048 ? url.href : null;
+    } catch {
+      return null;
+    }
+  }
+
   function coordenadasDoPonto(ponto) {
     if (!ponto) return null;
     const { latitude, longitude } = ponto;
@@ -206,6 +239,7 @@
   }
 
   const modelo = {
+    urlComoChegar,
     coordenadasDoPonto,
     resumoDaAvaliacao,
     distanciaKm,

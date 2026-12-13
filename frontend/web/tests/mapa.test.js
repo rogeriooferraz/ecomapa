@@ -10,7 +10,22 @@ const {
   simboloMoeda,
   mesesDeMercado,
   tempoDeAtuacao,
+  urlComoChegar,
 } = require("../js/modelo-pontos.js");
+
+test("link do Google Maps abre rotas só com destino válido", () => {
+  const saved = "https://www.google.com/maps/search/?api=1&query=EcoPonto+Centro%2C+Diadema";
+  const route = new URL(urlComoChegar(saved));
+  assert.equal(route.pathname, "/maps/dir/");
+  assert.equal(route.searchParams.get("api"), "1");
+  assert.equal(route.searchParams.get("destination"), "EcoPonto Centro, Diadema");
+  assert.equal(new URL(urlComoChegar("https://www.google.com/maps/place/EcoPonto+Centro/data=!3d-23.69!4d-46.62")).searchParams.get("destination"), "-23.69,-46.62");
+  assert.equal(new URL(urlComoChegar("https://www.google.com/maps/place/EcoPonto+Centro/", [-23.68, -46.61])).searchParams.get("destination"), "-23.68,-46.61");
+  assert.equal(urlComoChegar("https://www.google.com/maps/place/EcoPonto+Centro/"), null);
+  assert.equal(new URL(urlComoChegar("https://maps.google.com/?q=EcoPonto+Centro")).searchParams.get("destination"), "EcoPonto Centro");
+  for (const value of [null, "", "https://evil.example/maps/search/?query=EcoPonto", "http://www.google.com/maps/search/?query=EcoPonto", "https://www.google.com.evil.example/maps/search/?query=EcoPonto", "https://www.google.com/maps/search/?api=1", "https://www.google.com/maps/@-23,-46,15z", "javascript:alert(1)"])
+    assert.equal(urlComoChegar(value), null);
+});
 
 test("página Sobre apresenta o produto e mantém o rodapé simples", () => {
   const home = fs.readFileSync(path.join(__dirname, "../index.html"), "utf8");
@@ -27,14 +42,19 @@ test("base offline preserva IDs únicos dos EcoPontos", () => {
   const file = path.join(__dirname, "../../../ecopoints.json");
   const page = JSON.parse(fs.readFileSync(file, "utf8"));
   assert.equal(page.total, page.itens.length);
-  assert.ok(page.itens.length >= 2);
-  assert.deepEqual(page.itens.map((point) => point.id), [1, 2]);
-  assert.equal(typeof page.incluir_pontos_demo, "boolean");
+  assert.ok(page.itens.length >= 34);
+  assert.equal(new Set(page.itens.map((point) => point.id)).size, page.total);
+  assert.equal(page.incluir_pontos_demo, true);
   assert.ok(page.itens.every((point) => point.origem === "admin"));
+  assert.ok(page.itens.every((point) => !Object.hasOwn(point, "email") || typeof point.email === "string"));
+  assert.ok(page.itens.every((point) => point.google_maps_url?.startsWith("https://")));
+  assert.ok(page.itens.every((point) => urlComoChegar(point.google_maps_url)));
   assert.ok(page.itens.every((point) => !Object.hasOwn(point, "funcionario_conta_id")));
   require("../js/import-data.js");
   const published = fs.readFileSync(path.join(__dirname, "../data/ecopoints.json"), "utf8");
   assert.equal(published, fs.readFileSync(file, "utf8"));
+  const demo = JSON.parse(fs.readFileSync(path.join(__dirname, "../data/pontos-demo.json"), "utf8"));
+  assert.ok(demo.itens.every((point) => point.nome.endsWith(" (demo)")));
   const logo = fs.readFileSync(path.join(__dirname, "../assets/brand/logo.svg"), "utf8");
   const mark = fs.readFileSync(path.join(__dirname, "../assets/brand/mark.svg"), "utf8");
   assert.match(logo, /<text\b/);
