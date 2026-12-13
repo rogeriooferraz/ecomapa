@@ -755,12 +755,6 @@ a {
 .point-card.selected {
   border: 2px solid var(--selected-card);
 }
-.point-card.premium {
-  box-shadow: inset 0 3px #d3a049;
-}
-.point-card.selected.premium {
-  box-shadow: inset 0 3px #d3a049;
-}
 .card-head {
   display: flex;
   gap: 11px;

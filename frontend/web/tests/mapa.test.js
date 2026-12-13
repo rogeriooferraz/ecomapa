@@ -1,6 +1,19 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
 const { coordenadasDoPonto, resumoDaAvaliacao, filtrarPontos, ordenarPontos, simboloMoeda, mesesDeMercado, tempoDeAtuacao } = require("../js/modelo-pontos.js");
+
+test("página Sobre apresenta o produto e mantém o rodapé simples", () => {
+  const home = fs.readFileSync(path.join(__dirname, "../index.html"), "utf8");
+  const about = fs.readFileSync(path.join(__dirname, "../sobre.html"), "utf8");
+  assert.match(home, /class="header-about" href="sobre\.html">Sobre<\/a>/);
+  const footer = home.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/)?.[1];
+  assert.ok(footer);
+  assert.doesNotMatch(footer, /<a\b/);
+  assert.match(about, /<h1>Sobre o EcoMapa<\/h1>/);
+  assert.doesNotMatch(about, /<h2\b|<ul\b/);
+});
 
 test("coordenadas válidas geram marcador e pares incompletos ficam na lista", () => {
   assert.deepEqual(coordenadasDoPonto({ latitude: -23.686, longitude: -46.623 }), [-23.686, -46.623]);
