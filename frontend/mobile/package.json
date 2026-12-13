@@ -2,9 +2,24 @@
   "name": "mobile.ecomapa.app",
   "version": "0.0.1",
   "private": true,
-  "main": "node_modules/expo/AppEntry.js",
+  "main": "index.js",
   "scripts": {
-    "start": "expo start"
+    "start": "expo start",
+    "start:clear": "expo start --clear",
+    "android": "expo start --android",
+    "ios": "expo start --ios",
+    "web": "expo start --web",
+    "doctor": "npx expo-doctor",
+    "check": "expo install --check",
+    "export:android": "expo export --platform android --output-dir dist/android",
+    "export:ios": "expo export --platform ios --output-dir dist/ios",
+    "export:mobile": "npm run export:android && npm run export:ios",
+    "audit": "npm audit",
+    "config": "expo config --type public",
+    "fingerprint:generate": "fingerprint fingerprint:generate"
+  },
+  "engines": {
+    "node": "^26.0.0"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.2",
@@ -12,9 +27,14 @@
     "expo-font": "~58.0.12",
     "react": "19.3.0",
     "react-dom": "19.3.0",
-    "react-native": "0.88.1",
+    "react-native": "0.88.2",
     "react-native-safe-area-context": "~5.11.1",
     "react-native-web": "^0.21.0",
     "react-native-webview": "14.0.1"
+  },
+  "overrides": {
+    "@expo/fingerprint": {
+      "minimatch": "11.0.12"
+    }
   }
 }

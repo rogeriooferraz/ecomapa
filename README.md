@@ -105,8 +105,8 @@ comentários de demonstração.
 `ecopoints.json`, na raiz do repositório, é a base offline comum e
 editável para EcoPontos incluídos pela equipe: acrescente itens completos e
 atualize `total`. Cada `id` é o identificador único e positivo do EcoPonto
-no futuro banco de dados; não é o ID do funcionário. O site publica uma
-cópia desse arquivo. Cada registro traz `origem: "admin"`; a interface retira
+no futuro banco de dados; não é o ID do funcionário. O app importa esse arquivo
+diretamente. Cada registro traz `origem: "admin"`; os frontends retiram
 esse campo ao montar o EcoPonto público. O ID da conta do funcionário fica
 somente no registro privado do futuro backend. Para usar somente os dados
 comuns em uma publicação com EcoPontos reais, altere
@@ -118,7 +118,7 @@ Antes de servir o site localmente, execute
 `frontend/web/data/ecopoints.json`. O workflow de publicação faz isso também.
 Essa cópia é pública e inclui `origem`; não adicione a ela histórico, ID de
 funcionário ou documentos privados.
-A versão web preserva os IDs do arquivo nos cartões, links e avaliações.
+Os frontends preservam os IDs do arquivo nos cartões, links e avaliações.
 Ao importar estes registros no banco, preserve os mesmos IDs e evite colisões
 com os exemplos fictícios (`201` a `206`) enquanto eles estiverem ativos.
 A versão web lê o arquivo local do
@@ -146,9 +146,10 @@ aparecem depois do mapa. Em telas maiores, o mapa recebe uma coluna lateral
 com legenda e explicação de remuneração; essa coluna some em telas pequenas.
 O vermelho identifica o marcador selecionado e a borda marrom identifica o cartão.
 EcoPontos em destaque usam marcador angular sem estrela extra e um diamante após o nome.
-Os SVGs do site ficam em `frontend/web/assets/brand/`: `logo.svg` contém a
-assinatura horizontal e `mark.svg` contém somente o ícone. A preparação do
-site copia apenas a base offline de EcoPontos.
+Cada frontend mantém `logo.svg` (assinatura horizontal) e `mark.svg`
+(somente o ícone) em seu próprio diretório `assets/brand/`. O aplicativo
+usa `logo.png` no cabeçalho. O ícone de instalação continua com
+o desenho do globo.
 
 ## Arquivos de estilo
 
@@ -164,11 +165,11 @@ externo. Esta integração não faz parte do protótipo.
 
 ## Protótipo mobile
 
-`frontend/mobile/` contém duas telas visuais em React Native/Expo baseadas na
-versão anterior das páginas web. O novo desenho dos balões ainda não foi
-adaptado para mobile. A [instrução de visualização](frontend/mobile/README.md) mostra
-como abrir o protótipo no Expo Snack. O mapa usa o OpenStreetMap; busca,
-filtros e envio de cadastro ainda não têm integração funcional.
+`frontend/mobile/` contém o protótipo React Native/Expo com mapa, balões,
+cartões e telas de cadastro e avaliações. A
+[instrução de visualização](frontend/mobile/README.md) mostra como abri-lo no
+Expo Go. O mapa usa o OpenStreetMap; o envio de dados e a autenticação ainda
+não têm integração com a API.
 
 ## Estrutura do projeto
 
@@ -184,6 +185,7 @@ ecomapa/
 │   ├── mobile/
 │   │   ├── App.js
 │   │   ├── assets/
+│   │   │   ├── brand/
 │   │   │   └── icons/
 │   │   ├── components/
 │   │   ├── package.json
@@ -222,13 +224,15 @@ ecomapa/
 `.gitignore` e `README.md` permanecem na raiz. `frontend/web/js/mapa.js`
 inicializa o mapa e renderiza os mesmos pontos na lista.
 
-Os SVGs do site ficam em `frontend/web/assets/brand/`; a preparação do site
-copia apenas a base offline de EcoPontos. Os demais ícones da web permanecem
-em `frontend/web/assets/`.
+Cada frontend mantém os próprios SVGs em `assets/brand/`, no formato e no
+caminho exigidos pela plataforma. A preparação do site copia apenas a base
+offline de EcoPontos; os arquivos de marca já pertencem a cada frontend.
+Em ambos os frontends, `assets/icons/` reúne os demais ícones de
+identidade visual.
 No site, `css/` e `js/` contêm arquivos com nomes minúsculos que
-descrevem sua função (`style.css`, `mapa.js`). O arquivo `js/import-data.js`
-é executado pelo Node antes de publicar o site; os arquivos de favicon e o
-manifesto ficam na raiz publicada. No protótipo React Native, arquivos de
+descrevem sua função (`style.css`, `mapa.js`). O arquivo
+`js/import-data.js` é executado pelo Node antes de publicar o site;
+os arquivos de favicon e o manifesto ficam na raiz publicada. No protótipo React Native, arquivos de
 componentes e telas usam `PascalCase` (`Map.js`, `Home.js`), e arquivos de estilo
 usam nomes minúsculos (`styles/index.js`). Diretórios e imagens usam nomes
 minúsculos em ambos. Respeite maiúsculas e minúsculas nos caminhos.

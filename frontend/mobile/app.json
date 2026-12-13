@@ -1,0 +1,27 @@
+{
+  "expo": {
+    "name": "EcoMapa",
+    "slug": "ecomapa",
+    "version": "0.0.1",
+    "description": "Encontre EcoPontos para o descarte consciente de resíduos eletrônicos.",
+    "icon": "./assets/icons/icon.png",
+    "platforms": [
+      "android",
+      "ios",
+      "web"
+    ],
+    "android": {
+      "package": "app.ecomapa.mobile",
+      "versionCode": 1
+    },
+    "ios": {
+      "bundleIdentifier": "app.ecomapa.mobile",
+      "buildNumber": "1"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "bf88a9ba-0bcd-498f-9aa4-a6fbe53fc0c0"
+      }
+    }
+  }
+}
