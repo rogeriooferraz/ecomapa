@@ -36,7 +36,7 @@ def test_envio_rejeita_campos_controlados_pelo_servidor(spec):
         "servicos": ["descarte_gratuito", "pagamento_residuo"],
         "endereco": "Endereço de teste, Diadema",
         "data_abertura": "2020-01-15",
-        "categorias": [{"id": "pilhas", "remunerado": False}],
+        "categorias": [{"id": "pilhas", "remunerado": True}],
         "cnpj": "11222333000181",
         "razao_social": "Empresa Fictícia de Reciclagem Ltda.",
         "responsavel_negocio": "Responsável Fictício",
@@ -45,6 +45,10 @@ def test_envio_rejeita_campos_controlados_pelo_servidor(spec):
     }
     submitted = validator(spec, "PointSubmission")
     submitted.validate(request)
+    submitted.validate({key: value for key, value in request.items() if key != "email"})
+    assert not submitted.is_valid({**request, "email": "invalid"})
+    assert submitted.is_valid({**request, "cnpj": "12ABC34501DE35"})
+    assert not submitted.is_valid({**request, "cnpj": "11.222.333/0001-81"})
     for field, value in {
         "status": "aprovado",
         "id": 9,
@@ -55,14 +59,45 @@ def test_envio_rejeita_campos_controlados_pelo_servidor(spec):
         "verificado": True,
         "icone": "reciclagem",
         "imagem": "https://example.invalid/point.svg",
+        "origem": "admin",
+        "funcionario_conta_id": "funcionario-demo-001",
     }.items():
         assert not submitted.is_valid({**request, field: value})
     assert not submitted.is_valid({**request, "tipo": "desconhecido"})
     assert not submitted.is_valid({key: value for key, value in request.items() if key != "tipo"})
     assert not submitted.is_valid({**request, "servicos": ["outro"]})
     assert not submitted.is_valid({**request, "servicos": []})
+    assert not submitted.is_valid({**request, "categorias": [{"id": "pilhas", "remunerado": False}]})
+    assert not submitted.is_valid({**request, "servicos": ["descarte_gratuito"]})
     submitted.validate({**request, "detalhes_residuos": "x" * 300})
     assert not submitted.is_valid({**request, "detalhes_residuos": "x" * 301})
+
+
+def test_origem_admin_exige_conta_de_funcionario_e_nao_vaza_no_publico(spec):
+    provenance = validator(spec, "InternalPointProvenance")
+    admin = {
+        "origem_inicial": "visitante",
+        "origem": "admin",
+        "funcionario_conta_id": "funcionario-demo-001",
+        "historico_proveniencia": [
+            {"acao": "criacao", "origem": "visitante", "em": "2026-12-12T10:00:00Z"},
+            {"acao": "alteracao", "origem": "admin", "funcionario_conta_id": "funcionario-demo-001", "em": "2026-12-12T12:00:00Z"},
+        ],
+    }
+    provenance.validate(admin)
+    assert not provenance.is_valid({**admin, "historico_proveniencia": [
+        {**admin["historico_proveniencia"][0], "acao": "alteracao"},
+        admin["historico_proveniencia"][1],
+    ]})
+    assert not provenance.is_valid({key: value for key, value in admin.items() if key != "funcionario_conta_id"})
+    assert not provenance.is_valid({**admin, "historico_proveniencia": [{"acao": "alteracao", "origem": "admin", "em": "2026-12-12T12:00:00Z"}]})
+    assert not provenance.is_valid({**admin, "origem": "visitante"})
+    public = validator(spec, "PublicPoint")
+    example = spec["paths"]["/pontos/{id}"]["get"]["responses"]["200"]["content"]["application/json"]["examples"]["completo"]["value"]
+    public.validate({key: value for key, value in example.items() if key != "email"})
+    assert not public.is_valid({**example, "email": "invalid"})
+    assert not public.is_valid({**example, "origem": "admin"})
+    assert not public.is_valid({**example, "funcionario_conta_id": "funcionario-demo-001"})
 
 
 def test_cadastro_exige_documentos_privados_e_foto_opcional(spec):
@@ -114,7 +149,7 @@ def test_visitante_pode_sugerir_ponto_sem_documentos_legais(spec):
     }
     submitted.validate(visitor)
     submitted.validate({key: value for key, value in visitor.items() if key != "data_abertura"})
-    assert not submitted.is_valid({key: value for key, value in visitor.items() if key != "email"})
+    submitted.validate({key: value for key, value in visitor.items() if key != "email"})
     assert not submitted.is_valid({key: value for key, value in visitor.items() if key != "horario"})
     assert not submitted.is_valid({**visitor, "imagem_url": "http://example.invalid/foto.jpg"})
     owner = {**visitor, "perfil_cadastrante": "proprietario"}
@@ -169,7 +204,7 @@ def test_recibo_nao_divulga_identificador_privado(spec):
     assert not receipt.is_valid({"id": 104, "status": "pendente"})
 
 
-def test_paginacao_tem_limite_superior(spec):
+def test_paginacao_limita_tamanho_sem_limitar_acesso_a_paginas(spec):
     parameters = spec["paths"]["/pontos"]["get"]["parameters"]
     type_parameter = next(item for item in parameters if item["name"] == "tipo")
     assert type_parameter["schema"]["items"]["enum"] == ["publico", "privado"]
@@ -183,7 +218,15 @@ def test_paginacao_tem_limite_superior(spec):
         "descarte_gratuito", "pagamento_residuo", "coleta_agendada"
     ]
     page_parameter = next(item for item in parameters if item["name"] == "pagina")
-    assert page_parameter["schema"]["maximum"] == 100
+    assert page_parameter["schema"]["minimum"] == 1
+    assert "maximum" not in page_parameter["schema"]
+    size_parameter = next(item for item in parameters if item["name"] == "tamanho")
+    assert size_parameter["schema"]["maximum"] == 50
+    review_parameters = spec["paths"]["/pontos/{id}/avaliacoes"]["get"]["parameters"]
+    review_page = next(item for item in review_parameters if item["name"] == "pagina")
+    assert "maximum" not in review_page["schema"]
+    sort_parameter = next(item for item in parameters if item["name"] == "ordenar_por")
+    assert {"distancia", "nome", "avaliacao", "avaliacoes", "tempo_atuacao"} <= set(sort_parameter["schema"]["enum"])
 
 
 def test_ponto_publico_exige_coordenadas_em_par(spec):

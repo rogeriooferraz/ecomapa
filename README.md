@@ -96,10 +96,36 @@ com até 1 MB e no mínimo 1200 × 675 pixels. O envio permanece desabilitado
 no protótipo. Os campos ficam em uma coluna e as categorias usam caixas de
 seleção nativas.
 
-Os dados seguem o formato da API em `frontend/web/data/pontos-demo.json` e
-`frontend/web/data/avaliacoes/`, inclusive comentários fictícios. Os URLs
-fictícios de imagem são resolvidos para ilustrações locais; os totais e as
-médias de avaliação correspondem aos comentários de demonstração. A tela de
+Os dados fictícios seguem o formato da API em
+`frontend/web/data/pontos-demo.json` e `frontend/web/data/avaliacoes/`,
+inclusive comentários fictícios. Os URLs fictícios de imagem são resolvidos
+para ilustrações locais; os totais e as médias de avaliação correspondem aos
+comentários de demonstração.
+
+`ecopoints.json`, na raiz do repositório, é a base offline comum e
+editável para EcoPontos incluídos pela equipe: acrescente itens completos e
+atualize `total`. Cada `id` é o identificador único e positivo do EcoPonto
+no futuro banco de dados; não é o ID do funcionário. O site publica uma
+cópia desse arquivo. Cada registro traz `origem: "admin"`; a interface retira
+esse campo ao montar o EcoPonto público. O ID da conta do funcionário fica
+somente no registro privado do futuro backend. Para usar somente os dados
+comuns em uma publicação com EcoPontos reais, altere
+`incluir_pontos_demo` para `false`. Os seis exemplos antigos deixam de
+aparecer no mapa e nos cartões.
+
+Antes de servir o site localmente, execute
+`node frontend/web/js/import-data.js` para gerar a cópia estática em
+`frontend/web/data/ecopoints.json`. O workflow de publicação faz isso também.
+Essa cópia é pública e inclui `origem`; não adicione a ela histórico, ID de
+funcionário ou documentos privados.
+A versão web preserva os IDs do arquivo nos cartões, links e avaliações.
+Ao importar estes registros no banco, preserve os mesmos IDs e evite colisões
+com os exemplos fictícios (`201` a `206`) enquanto eles estiverem ativos.
+A versão web lê o arquivo local do
+site sem consultar a API, mas precisa carregar os arquivos estáticos do site.
+Publique nesse arquivo somente dados de EcoPontos previamente conferidos
+pela equipe; a futura moderação do backend não participa desta demonstração.
+A tela de
 avaliações filtra os comentários por nota e
 permite experimentar entrada, criação e edição de avaliação em modo de
 demonstração. A prévia fica somente na aba,
@@ -120,8 +146,9 @@ aparecem depois do mapa. Em telas maiores, o mapa recebe uma coluna lateral
 com legenda e explicação de remuneração; essa coluna some em telas pequenas.
 O vermelho identifica o marcador selecionado e a borda marrom identifica o cartão.
 EcoPontos em destaque usam marcador angular sem estrela extra e um diamante após o nome.
-O cabeçalho usa `frontend/web/assets/logo.svg` como assinatura horizontal;
-o ícone do aplicativo permanece um recurso separado.
+Os SVGs do site ficam em `frontend/web/assets/brand/`: `logo.svg` contém a
+assinatura horizontal e `mark.svg` contém somente o ícone. A preparação do
+site copia apenas a base offline de EcoPontos.
 
 ## Arquivos de estilo
 
@@ -149,6 +176,7 @@ filtros e envio de cadastro ainda não têm integração funcional.
 ecomapa/
 ├── .github/
 ├── .gitignore
+├── ecopoints.json
 ├── docs/
 │   ├── CONTRIBUTING.md
 │   └── CONTRIBUTORS.md
@@ -166,7 +194,7 @@ ecomapa/
 │   └── web/
 │       ├── .nojekyll
 │       ├── assets/
-│       │   ├── logo.svg
+│       │   ├── brand/
 │       │   ├── icons/
 │       │   └── points/
 │       ├── cadastro.html
@@ -180,7 +208,8 @@ ecomapa/
 │       │   ├── cadastro.js
 │       │   ├── conta-demo.js
 │       │   ├── mapa.js
-│       │   └── modelo-pontos.js
+│       │   ├── modelo-pontos.js
+│       │   └── import-data.js
 │       ├── data/
 │       │   ├── avaliacoes/
 │       │   └── pontos-demo.json
@@ -193,9 +222,12 @@ ecomapa/
 `.gitignore` e `README.md` permanecem na raiz. `frontend/web/js/mapa.js`
 inicializa o mapa e renderiza os mesmos pontos na lista.
 
-Em ambos os frontends, `assets/icons/` reúne os ícones de identidade visual.
+Os SVGs do site ficam em `frontend/web/assets/brand/`; a preparação do site
+copia apenas a base offline de EcoPontos. Os demais ícones da web permanecem
+em `frontend/web/assets/`.
 No site, `css/` e `js/` contêm arquivos com nomes minúsculos que
-descrevem sua função (`style.css`, `mapa.js`); os arquivos de favicon e o
+descrevem sua função (`style.css`, `mapa.js`). O arquivo `js/import-data.js`
+é executado pelo Node antes de publicar o site; os arquivos de favicon e o
 manifesto ficam na raiz publicada. No protótipo React Native, arquivos de
 componentes e telas usam `PascalCase` (`Map.js`, `Home.js`), e arquivos de estilo
 usam nomes minúsculos (`styles/index.js`). Diretórios e imagens usam nomes
@@ -206,6 +238,7 @@ minúsculos em ambos. Respeite maiúsculas e minúsculas nos caminhos.
 Na raiz do repositório, execute:
 
 ```sh
+node frontend/web/js/import-data.js
 python3 -m http.server 8000 --directory frontend/web
 ```
 

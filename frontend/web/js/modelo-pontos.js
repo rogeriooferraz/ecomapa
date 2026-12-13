@@ -73,19 +73,33 @@
   }
 
   function dataAberturaValida(valor, hoje = new Date()) {
-    if (typeof valor !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(valor)) return null;
+    if (typeof valor !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(valor))
+      return null;
     const [ano, mes, dia] = valor.split("-").map(Number);
     const data = new Date(Date.UTC(ano, mes - 1, dia));
-    if (data.getUTCFullYear() !== ano || data.getUTCMonth() !== mes - 1 || data.getUTCDate() !== dia) return null;
+    if (
+      data.getUTCFullYear() !== ano ||
+      data.getUTCMonth() !== mes - 1 ||
+      data.getUTCDate() !== dia
+    )
+      return null;
     const limite = [hoje.getFullYear(), hoje.getMonth() + 1, hoje.getDate()];
-    if (ano > limite[0] || (ano === limite[0] && (mes > limite[1] || (mes === limite[1] && dia > limite[2])))) return null;
+    if (
+      ano > limite[0] ||
+      (ano === limite[0] &&
+        (mes > limite[1] || (mes === limite[1] && dia > limite[2])))
+    )
+      return null;
     return data;
   }
 
   function mesesDeMercado(valor, hoje = new Date()) {
     const abertura = dataAberturaValida(valor, hoje);
     if (!abertura) return null;
-    let meses = (hoje.getFullYear() - abertura.getUTCFullYear()) * 12 + hoje.getMonth() - abertura.getUTCMonth();
+    let meses =
+      (hoje.getFullYear() - abertura.getUTCFullYear()) * 12 +
+      hoje.getMonth() -
+      abertura.getUTCMonth();
     if (hoje.getDate() < abertura.getUTCDate()) meses--;
     return Math.max(0, meses);
   }
@@ -97,31 +111,61 @@
     const mesesRestantes = meses % 12;
     if (anos >= 2) return `${anos} anos de mercado`;
     if (anos === 0 && meses === 0) return "Menos de 1 mês de mercado";
-    if (anos === 0) return `${meses} ${meses === 1 ? "mês" : "meses"} de mercado`;
+    if (anos === 0)
+      return `${meses} ${meses === 1 ? "mês" : "meses"} de mercado`;
     if (mesesRestantes === 0) return "1 ano de mercado";
     return `1 ano e ${mesesRestantes} ${mesesRestantes === 1 ? "mês" : "meses"} de mercado`;
   }
 
-  function filtrarPontos(pontos, termo, categoria, tipos = [], servicos = [], melhoresParceiros = false, negociosVerificados = false) {
+  function filtrarPontos(
+    pontos,
+    termo,
+    categoria,
+    tipos = [],
+    servicos = [],
+    melhoresParceiros = false,
+    negociosVerificados = false,
+  ) {
     const busca = String(termo || "")
       .trim()
       .toLocaleLowerCase("pt-BR");
-    const categoriasSelecionadas = Array.isArray(categoria) ? categoria : categoria ? [categoria] : [];
+    const categoriasSelecionadas = Array.isArray(categoria)
+      ? categoria
+      : categoria
+        ? [categoria]
+        : [];
     return pontos.filter((ponto) => {
       if (melhoresParceiros && ponto.premium !== true) return false;
-      if (negociosVerificados && ponto.negocio_verificado !== true) return false;
-      const tiposSelecionados = Array.isArray(tipos) ? tipos : tipos ? [tipos] : [];
-      if (tiposSelecionados.length && !tiposSelecionados.includes(ponto.tipo)) return false;
+      if (negociosVerificados && ponto.negocio_verificado !== true)
+        return false;
+      const tiposSelecionados = Array.isArray(tipos)
+        ? tipos
+        : tipos
+          ? [tipos]
+          : [];
+      if (tiposSelecionados.length && !tiposSelecionados.includes(ponto.tipo))
+        return false;
       const categorias = categoriasDoPonto(ponto);
-      if (servicos.length && !servicos.some((servico) =>
-        ponto.servicos?.includes(servico) &&
-        (servico !== "pagamento_residuo" || !categoriasSelecionadas.length ||
-          categorias.some((item) => categoriasSelecionadas.includes(item.id) && item.remunerado)))) return false;
+      if (
+        servicos.length &&
+        !servicos.some(
+          (servico) =>
+            ponto.servicos?.includes(servico) &&
+            (servico !== "pagamento_residuo" ||
+              !categoriasSelecionadas.length ||
+              categorias.some(
+                (item) =>
+                  categoriasSelecionadas.includes(item.id) && item.remunerado,
+              )),
+        )
+      )
+        return false;
       const materiais = {
         pilhas: "pilhas baterias",
         lampadas: "lampadas lâmpadas",
         eletronicos: "eletronicos eletrônicos celular celulares",
-        eletrodomesticos: "eletrodomesticos eletrodomésticos geladeira geladeiras",
+        eletrodomesticos:
+          "eletrodomesticos eletrodomésticos geladeira geladeiras",
       };
       const campos = (
         String(ponto.nome || "") +
@@ -131,7 +175,10 @@
         categorias.map((item) => materiais[item.id] || item.id).join(" ")
       ).toLocaleLowerCase("pt-BR");
       if (!campos.includes(busca)) return false;
-      return !categoriasSelecionadas.length || categorias.some((item) => categoriasSelecionadas.includes(item.id));
+      return (
+        !categoriasSelecionadas.length ||
+        categorias.some((item) => categoriasSelecionadas.includes(item.id))
+      );
     });
   }
 
@@ -147,9 +194,10 @@
       else if (criterio === "business_age") {
         const aberturaA = dataAberturaValida(a.data_abertura);
         const aberturaB = dataAberturaValida(b.data_abertura);
-        diferenca = (aberturaA?.getTime() ?? Infinity) - (aberturaB?.getTime() ?? Infinity);
-      }
-      else
+        diferenca =
+          (aberturaA?.getTime() ?? Infinity) -
+          (aberturaB?.getTime() ?? Infinity);
+      } else
         diferenca =
           (distanciaKm(a, origem) ?? Infinity) -
           (distanciaKm(b, origem) ?? Infinity);

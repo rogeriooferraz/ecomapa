@@ -2,22 +2,67 @@
 const dataAbertura = document.getElementById("data_abertura");
 const ownerFields = document.getElementById("owner-fields");
 const visitanteHint = document.getElementById("visitante-hint");
+const responsavelHint = document.getElementById("responsavel-hint");
+const visitanteConfirmacao = document.getElementById("visitante-confirmacao");
+const responsavelConfirmacao = document.getElementById(
+  "responsavel-confirmacao",
+);
 function updateProfile() {
-  const proprietario = document.querySelector('input[name="perfil_cadastrante"]:checked')?.value === "proprietario";
+  const proprietario =
+    document.querySelector('input[name="perfil_cadastrante"]:checked')
+      ?.value === "proprietario";
   ownerFields.hidden = !proprietario;
   visitanteHint.hidden = proprietario;
+  responsavelHint.hidden = !proprietario;
+  visitanteConfirmacao.hidden = proprietario;
+  responsavelConfirmacao.hidden = !proprietario;
   dataAbertura.required = proprietario;
   for (const campo of ownerFields.querySelectorAll("input")) {
     campo.required = proprietario;
     campo.disabled = !proprietario;
   }
 }
-for (const perfil of document.querySelectorAll('input[name="perfil_cadastrante"]')) {
-  perfil.addEventListener("change", updateProfile);
+for (const perfil of document.querySelectorAll(
+  'input[name="perfil_cadastrante"]',
+)) {
+  perfil.addEventListener("change", () => {
+    document.querySelector('input[name="confirmacao_publicacao"]').checked =
+      false;
+    updateProfile();
+  });
 }
 updateProfile();
 const hoje = new Date();
-dataAbertura.max = [hoje.getFullYear(), String(hoje.getMonth() + 1).padStart(2, "0"), String(hoje.getDate()).padStart(2, "0")].join("-");
+dataAbertura.max = [
+  hoje.getFullYear(),
+  String(hoje.getMonth() + 1).padStart(2, "0"),
+  String(hoje.getDate()).padStart(2, "0"),
+].join("-");
+const cnpj = document.getElementById("cnpj");
+const cnpjHint = document.getElementById("cnpj-hint");
+const cnpjHintOriginal = cnpjHint.textContent;
+function validarCnpjCampo() {
+  const preenchido = cnpj.value.trim() !== "";
+  const valido = preenchido && window.EcoMapaCnpj.cnpjValido(cnpj.value);
+  cnpj.setCustomValidity(
+    preenchido && !valido
+      ? "CNPJ inválido. Confira os caracteres e dígitos verificadores."
+      : "",
+  );
+  if (cnpj.dataset.touched === "true") {
+    cnpjHint.textContent = preenchido
+      ? valido
+        ? "Dígitos verificadores conferidos."
+        : "CNPJ inválido. Confira os caracteres e dígitos verificadores."
+      : cnpjHintOriginal;
+    cnpjHint.classList.toggle("text-danger", preenchido && !valido);
+  }
+}
+cnpj.addEventListener("input", validarCnpjCampo);
+cnpj.addEventListener("blur", () => {
+  cnpj.dataset.touched = "true";
+  validarCnpjCampo();
+});
 const detalhes = document.getElementById("detalhes");
 const contador = document.getElementById("detalhes-contador");
 detalhes.addEventListener("input", () => {
@@ -25,7 +70,11 @@ detalhes.addEventListener("input", () => {
 });
 const categorias = [...document.querySelectorAll('input[name="categoria"]')];
 function validarCategorias() {
-  categorias[0].setCustomValidity(categorias.some((item) => item.checked) ? "" : "Selecione pelo menos uma categoria");
+  categorias[0].setCustomValidity(
+    categorias.some((item) => item.checked)
+      ? ""
+      : "Selecione pelo menos uma categoria",
+  );
 }
 for (const categoria of categorias) {
   const compra = document.querySelector(
@@ -42,21 +91,36 @@ for (const categoria of categorias) {
 validarCategorias();
 
 const servicos = [...document.querySelectorAll('input[name="servicos"]')];
-const pagamento = servicos.find((servico) => servico.value === "pagamento_residuo");
+const pagamento = servicos.find(
+  (servico) => servico.value === "pagamento_residuo",
+);
 function validarServicos() {
   const algumServico = servicos.some((servico) => servico.checked);
-  const algumaCompra = [...document.querySelectorAll('input[name^="compra_"]')].some((compra) => compra.checked);
-  servicos[0].setCustomValidity(algumServico ? "" : "Selecione pelo menos um serviço");
+  const algumaCompra = [
+    ...document.querySelectorAll('input[name^="compra_"]'),
+  ].some((compra) => compra.checked);
+  servicos[0].setCustomValidity(
+    algumServico ? "" : "Selecione pelo menos um serviço",
+  );
   pagamento.setCustomValidity(
-    pagamento.checked === algumaCompra ? "" : "Oferece pagamento deve corresponder às categorias remuneradas",
+    pagamento.checked === algumaCompra
+      ? ""
+      : "Oferece pagamento deve corresponder às categorias remuneradas",
   );
 }
-for (const servico of servicos) servico.addEventListener("change", validarServicos);
+for (const servico of servicos)
+  servico.addEventListener("change", validarServicos);
 validarServicos();
 
 const comprovanteCnpj = document.getElementById("comprovante_cnpj");
-const comprovanteCnpjEstado = document.getElementById("comprovante-cnpj-estado");
-const formatosDocumentos = new Set(["application/pdf", "image/jpeg", "image/png"]);
+const comprovanteCnpjEstado = document.getElementById(
+  "comprovante-cnpj-estado",
+);
+const formatosDocumentos = new Set([
+  "application/pdf",
+  "image/jpeg",
+  "image/png",
+]);
 const tamanhoMaximoDocumento = 1_000_000;
 comprovanteCnpj.addEventListener("change", () => {
   const arquivo = comprovanteCnpj.files && comprovanteCnpj.files[0];
@@ -65,10 +129,14 @@ comprovanteCnpj.addEventListener("change", () => {
     comprovanteCnpjEstado.textContent = "Nenhum comprovante selecionado";
     return;
   }
-  if (!formatosDocumentos.has(arquivo.type) || arquivo.size > tamanhoMaximoDocumento) {
+  if (
+    !formatosDocumentos.has(arquivo.type) ||
+    arquivo.size > tamanhoMaximoDocumento
+  ) {
     comprovanteCnpj.value = "";
     comprovanteCnpjEstado.classList.add("text-danger");
-    comprovanteCnpjEstado.textContent = "Escolha um PDF, JPG ou PNG com até 1 MB";
+    comprovanteCnpjEstado.textContent =
+      "Escolha um PDF, JPG ou PNG com até 1 MB";
     return;
   }
   comprovanteCnpjEstado.textContent = "Selecionado: " + arquivo.name;
@@ -83,7 +151,10 @@ identidade.addEventListener("change", () => {
     identidadeEstado.textContent = "Nenhuma identidade selecionada";
     return;
   }
-  if (arquivo.type !== "application/pdf" || arquivo.size > tamanhoMaximoDocumento) {
+  if (
+    arquivo.type !== "application/pdf" ||
+    arquivo.size > tamanhoMaximoDocumento
+  ) {
     identidade.value = "";
     identidadeEstado.classList.add("text-danger");
     identidadeEstado.textContent = "Escolha um PDF com até 1 MB";

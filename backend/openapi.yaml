@@ -4,8 +4,10 @@ info:
   version: 1.0.0
   description: >-
     Revisão v1.0.0 para o MVP mobile. As consultas públicas contêm apenas
-    pontos e avaliações aprovados. A moderação é feita por comando operacional,
-    sem endpoint HTTP. O envio de avaliações exige conta autenticada.
+    pontos e avaliações aprovados. Moderação e edição administrativa são feitas
+    por comando operacional, sem endpoint HTTP. Origem dos dados, histórico de
+    alterações e ID da conta do funcionário permanecem internos. O envio de
+    avaliações exige conta autenticada.
     Nas rotas GET, POST e PATCH deste contrato, API-Version: 1 seleciona v1;
     a ausência do cabeçalho também seleciona v1. Outros valores explícitos
     retornam 400 antes de processar a solicitação. A versão não vai no
@@ -17,23 +19,23 @@ servers:
 paths:
   /categorias:
     parameters:
-      - $ref: '#/components/parameters/ApiVersion'
+      - $ref: "#/components/parameters/ApiVersion"
     get:
       operationId: listarCategorias
       summary: Lista categorias disponíveis
       description: Retorna categorias estáveis; uma categoria pode não ter pontos aprovados.
       responses:
-        '200':
+        "200":
           description: Categorias em ordem de nome
           headers:
             Vary:
-              $ref: '#/components/headers/ApiVersionVary'
+              $ref: "#/components/headers/ApiVersionVary"
           content:
             application/json:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/Category'
+                  $ref: "#/components/schemas/Category"
               example:
                 - slug: eletrodomesticos
                   nome: Eletrodomésticos
@@ -43,15 +45,15 @@ paths:
                   nome: Lâmpadas
                 - slug: pilhas
                   nome: Pilhas e baterias
-        '500':
-          $ref: '#/components/responses/ServerError'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '429':
-          $ref: '#/components/responses/RateLimited'
+        "500":
+          $ref: "#/components/responses/ServerError"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "429":
+          $ref: "#/components/responses/RateLimited"
   /pontos:
     parameters:
-      - $ref: '#/components/parameters/ApiVersion'
+      - $ref: "#/components/parameters/ApiVersion"
     get:
       operationId: listarPontos
       summary: Lista pontos aprovados
@@ -63,10 +65,15 @@ paths:
         deve se aplicar a pelo menos uma das categorias escolhidas. Outros
         serviços selecionados continuam a corresponder por OU, mesmo quando
         a categoria escolhida não é remunerada.
-        Resultados ordenados por id crescente.
+        A ordenação é aplicada ao conjunto filtrado antes da paginação. O padrão
+        é id crescente; distância exige latitude_origem e longitude_origem.
+        Empates usam id crescente. Valores ausentes de avaliação ou data de
+        abertura ou coordenadas ficam por último nas respectivas ordenações. Distâncias são
+        aproximadas e medidas em quilômetros a partir da origem informada.
+        Nome é comparado sem distinguir maiúsculas de minúsculas.
         Categoria, tipo ou serviço desconhecido retorna 400. Filtros válidos sem resultados
         retorna itens vazios. Pontos pendentes e rejeitados não aparecem.
-        A paginação aceita somente páginas de 1 a 100.
+        A paginação aceita páginas a partir de 1, com até 50 itens por página.
       parameters:
         - name: busca
           in: query
@@ -86,7 +93,7 @@ paths:
             minItems: 1
             uniqueItems: true
             items:
-              $ref: '#/components/schemas/CategorySlug'
+              $ref: "#/components/schemas/CategorySlug"
           description: Repetir para incluir qualquer categoria escolhida; omitir para todas.
         - name: tipo
           in: query
@@ -109,7 +116,7 @@ paths:
             minItems: 1
             uniqueItems: true
             items:
-              $ref: '#/components/schemas/ServiceSlug'
+              $ref: "#/components/schemas/ServiceSlug"
           description: Repetir para incluir EcoPontos com qualquer um dos serviços escolhidos.
         - name: melhor_parceiro
           in: query
@@ -121,12 +128,32 @@ paths:
           schema:
             type: boolean
           description: Quando verdadeiro, inclui apenas negócios com documentação conferida; falso equivale à omissão.
+        - name: ordenar_por
+          in: query
+          schema:
+            type: string
+            enum: [id, distancia, nome, avaliacao, avaliacoes, tempo_atuacao]
+            default: id
+          description: Ordena todos os resultados filtrados antes de selecionar a página; id, nome e distância são crescentes, enquanto avaliação, número de avaliações e tempo de atuação são decrescentes.
+        - name: latitude_origem
+          in: query
+          schema:
+            type: number
+            minimum: -90
+            maximum: 90
+          description: Obrigatória com longitude_origem para ordenar por distância; rejeitada sem essa ordenação.
+        - name: longitude_origem
+          in: query
+          schema:
+            type: number
+            minimum: -180
+            maximum: 180
+          description: Obrigatória com latitude_origem para ordenar por distância; rejeitada sem essa ordenação.
         - name: pagina
           in: query
           schema:
             type: integer
             minimum: 1
-            maximum: 100
             default: 1
         - name: tamanho
           in: query
@@ -136,45 +163,54 @@ paths:
             maximum: 50
             default: 20
       responses:
-        '200':
+        "200":
           description: Página de pontos aprovados
           headers:
             Vary:
-              $ref: '#/components/headers/ApiVersionVary'
+              $ref: "#/components/headers/ApiVersionVary"
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/PointPage'
+                $ref: "#/components/schemas/PointPage"
               example:
                 itens:
                   - id: 101
                     nome: Ponto Demonstrativo A
-                    data_abertura: '2019-03-12'
+                    data_abertura: "2019-03-12"
                     endereco: Endereço fictício A, Diadema
                     icone: reciclagem
                     tipo: privado
-                    servicos: [descarte_gratuito, pagamento_residuo, coleta_agendada]
-                    categorias: [{id: pilhas, remunerado: false}, {id: eletronicos, remunerado: true}]
+                    servicos:
+                      [descarte_gratuito, pagamento_residuo, coleta_agendada]
+                    categorias:
+                      [
+                        { id: pilhas, remunerado: false },
+                        { id: eletronicos, remunerado: true },
+                      ]
                     premium: false
                     verificado: true
                     negocio_verificado: true
                     imagem: null
                     latitude: -23.686
                     longitude: -46.623
-                    telefone: '(00) 0000-0000'
+                    telefone: "(00) 0000-0000"
                     email: contato@example.invalid
                     site: https://example.invalid
                     horario: Segunda a sexta, 8h às 17h
                     detalhes_residuos: Apenas dados de demonstração
-                    avaliacao: {media: 4.5, total: 12}
+                    avaliacao: { media: 4.5, total: 12 }
                   - id: 103
                     nome: Ponto Demonstrativo B
-                    data_abertura: '2019-03-12'
+                    data_abertura: "2019-03-12"
                     endereco: Endereço fictício B, Diadema
                     icone: reciclagem
                     tipo: publico
                     servicos: [descarte_gratuito]
-                    categorias: [{id: lampadas, remunerado: false}, {id: eletrodomesticos, remunerado: false}]
+                    categorias:
+                      [
+                        { id: lampadas, remunerado: false },
+                        { id: eletrodomesticos, remunerado: false },
+                      ]
                     premium: false
                     verificado: false
                     negocio_verificado: true
@@ -186,16 +222,16 @@ paths:
                     site: null
                     horario: null
                     detalhes_residuos: null
-                    avaliacao: {media: null, total: 0}
+                    avaliacao: { media: null, total: 0 }
                 pagina: 1
                 tamanho: 20
                 total: 2
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '500':
-          $ref: '#/components/responses/ServerError'
-        '429':
-          $ref: '#/components/responses/RateLimited'
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "500":
+          $ref: "#/components/responses/ServerError"
+        "429":
+          $ref: "#/components/responses/RateLimited"
     post:
       operationId: cadastrarPonto
       summary: Envia um ponto para análise
@@ -205,6 +241,9 @@ paths:
         não são aceitos do cliente. Remuneração é declarada por categoria
         e revisada antes da publicação.
         Pessoas responsáveis pelo negócio ou visitantes podem sugerir um EcoPonto.
+        Este envio não aceita origem nem funcionario_conta_id; o servidor
+        atribui a origem. Dados criados ou alterados pela equipe usam comando
+        restrito, sem rota HTTP nesta revisão.
         Visitantes informam os dados públicos necessários e podem indicar uma URL
         do Google Maps para conferência; não enviam documentos legais. O negócio
         permanece sem verificação até análise dos documentos enviados pelo responsável.
@@ -238,7 +277,7 @@ paths:
                 properties:
                   dados:
                     properties:
-                      perfil_cadastrante: {const: proprietario}
+                      perfil_cadastrante: { const: proprietario }
                     required: [perfil_cadastrante]
                 required: [dados]
               then:
@@ -255,7 +294,7 @@ paths:
                 required: [dados, foto]
               properties:
                 dados:
-                  $ref: '#/components/schemas/PointSubmission'
+                  $ref: "#/components/schemas/PointSubmission"
                 comprovante_cnpj:
                   type: string
                   format: binary
@@ -289,34 +328,34 @@ paths:
               foto:
                 contentType: image/jpeg, image/png, image/webp
       responses:
-        '202':
+        "202":
           description: Recebido para análise; não publicado
           headers:
             Vary:
-              $ref: '#/components/headers/ApiVersionVary'
+              $ref: "#/components/headers/ApiVersionVary"
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/SubmissionReceipt'
+                $ref: "#/components/schemas/SubmissionReceipt"
               example:
                 status: pendente
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '413':
-          $ref: '#/components/responses/TooLarge'
-        '415':
-          $ref: '#/components/responses/BadMediaType'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '429':
-          $ref: '#/components/responses/RateLimited'
-        '500':
-          $ref: '#/components/responses/ServerError'
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "413":
+          $ref: "#/components/responses/TooLarge"
+        "415":
+          $ref: "#/components/responses/BadMediaType"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "500":
+          $ref: "#/components/responses/ServerError"
   /pontos/{id}:
     parameters:
-      - $ref: '#/components/parameters/ApiVersion'
+      - $ref: "#/components/parameters/ApiVersion"
     get:
       operationId: obterPonto
       summary: Consulta um ponto aprovado
@@ -331,48 +370,57 @@ paths:
             minimum: 1
             maximum: 9007199254740991
       responses:
-        '200':
+        "200":
           description: Ponto aprovado
           headers:
             Vary:
-              $ref: '#/components/headers/ApiVersionVary'
+              $ref: "#/components/headers/ApiVersionVary"
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/PublicPoint'
+                $ref: "#/components/schemas/PublicPoint"
               examples:
                 completo:
                   value:
                     id: 101
                     nome: Ponto Demonstrativo A
-                    data_abertura: '2019-03-12'
+                    data_abertura: "2019-03-12"
                     endereco: Endereço fictício A, Diadema
                     icone: reciclagem
                     tipo: privado
-                    servicos: [descarte_gratuito, pagamento_residuo, coleta_agendada]
-                    categorias: [{id: pilhas, remunerado: false}, {id: eletronicos, remunerado: true}]
+                    servicos:
+                      [descarte_gratuito, pagamento_residuo, coleta_agendada]
+                    categorias:
+                      [
+                        { id: pilhas, remunerado: false },
+                        { id: eletronicos, remunerado: true },
+                      ]
                     premium: false
                     verificado: true
                     negocio_verificado: true
                     imagem: null
                     latitude: -23.686
                     longitude: -46.623
-                    telefone: '(00) 0000-0000'
+                    telefone: "(00) 0000-0000"
                     email: contato@example.invalid
                     site: https://example.invalid
                     horario: Segunda a sexta, 8h às 17h
                     detalhes_residuos: Apenas dados de demonstração
-                    avaliacao: {media: 4.5, total: 12}
+                    avaliacao: { media: 4.5, total: 12 }
                 parcial:
                   value:
                     id: 103
                     nome: Ponto Demonstrativo B
-                    data_abertura: '2019-03-12'
+                    data_abertura: "2019-03-12"
                     endereco: Endereço fictício B, Diadema
                     icone: reciclagem
                     tipo: publico
                     servicos: [descarte_gratuito]
-                    categorias: [{id: lampadas, remunerado: false}, {id: eletrodomesticos, remunerado: false}]
+                    categorias:
+                      [
+                        { id: lampadas, remunerado: false },
+                        { id: eletrodomesticos, remunerado: false },
+                      ]
                     premium: false
                     verificado: false
                     negocio_verificado: true
@@ -384,17 +432,17 @@ paths:
                     site: null
                     horario: null
                     detalhes_residuos: null
-                    avaliacao: {media: null, total: 0}
+                    avaliacao: { media: null, total: 0 }
                 sem_resumo:
                   value:
                     id: 104
                     nome: Ponto Demonstrativo C
-                    data_abertura: '2019-03-12'
+                    data_abertura: "2019-03-12"
                     endereco: Endereço fictício C, Diadema
                     icone: reciclagem
                     tipo: privado
                     servicos: [descarte_gratuito]
-                    categorias: [{id: pilhas, remunerado: false}]
+                    categorias: [{ id: pilhas, remunerado: false }]
                     premium: false
                     verificado: false
                     negocio_verificado: false
@@ -406,17 +454,17 @@ paths:
                     site: null
                     horario: null
                     detalhes_residuos: null
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '500':
-          $ref: '#/components/responses/ServerError'
-        '429':
-          $ref: '#/components/responses/RateLimited'
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/ServerError"
+        "429":
+          $ref: "#/components/responses/RateLimited"
   /pontos/{id}/avaliacoes:
     parameters:
-      - $ref: '#/components/parameters/ApiVersion'
+      - $ref: "#/components/parameters/ApiVersion"
     get:
       operationId: listarAvaliacoes
       summary: Lista avaliações publicadas de um ponto aprovado
@@ -429,27 +477,27 @@ paths:
         - name: id
           in: path
           required: true
-          schema: {type: integer, minimum: 1, maximum: 9007199254740991}
+          schema: { type: integer, minimum: 1, maximum: 9007199254740991 }
         - name: pagina
           in: query
-          schema: {type: integer, minimum: 1, maximum: 100, default: 1}
+          schema: { type: integer, minimum: 1, default: 1 }
         - name: tamanho
           in: query
-          schema: {type: integer, minimum: 1, maximum: 50, default: 20}
+          schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
         - name: nota
           in: query
           description: Nota exata de 1 a 5; omitir para todas as avaliações.
-          schema: {type: integer, minimum: 1, maximum: 5}
+          schema: { type: integer, minimum: 1, maximum: 5 }
       responses:
-        '200':
+        "200":
           description: Página de avaliações aprovadas, por id decrescente
           headers:
             Vary:
-              $ref: '#/components/headers/ApiVersionVary'
+              $ref: "#/components/headers/ApiVersionVary"
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ReviewPage'
+                $ref: "#/components/schemas/ReviewPage"
               example:
                 itens:
                   - id: 502
@@ -461,14 +509,14 @@ paths:
                 pagina: 1
                 tamanho: 2
                 total: 12
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '429':
-          $ref: '#/components/responses/RateLimited'
-        '500':
-          $ref: '#/components/responses/ServerError'
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "500":
+          $ref: "#/components/responses/ServerError"
     post:
       operationId: enviarAvaliacao
       summary: Envia uma avaliação para moderação
@@ -484,53 +532,53 @@ paths:
         - name: id
           in: path
           required: true
-          schema: {type: integer, minimum: 1, maximum: 9007199254740991}
+          schema: { type: integer, minimum: 1, maximum: 9007199254740991 }
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/ReviewSubmission'
+              $ref: "#/components/schemas/ReviewSubmission"
             example:
               nota: 5
               comentario: Avaliação fictícia para demonstrar o contrato.
       responses:
-        '202':
+        "202":
           description: Avaliação recebida para moderação, sem publicação
           headers:
             Vary:
-              $ref: '#/components/headers/ApiVersionVary'
+              $ref: "#/components/headers/ApiVersionVary"
             Cache-Control:
-              schema: {type: string, const: no-store}
+              schema: { type: string, const: no-store }
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ReviewReceipt'
+                $ref: "#/components/schemas/ReviewReceipt"
               example:
                 status: pendente
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthenticated'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/ReviewConflict'
-        '413':
-          $ref: '#/components/responses/TooLarge'
-        '415':
-          $ref: '#/components/responses/BadMediaType'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '429':
-          $ref: '#/components/responses/RateLimited'
-        '500':
-          $ref: '#/components/responses/ServerError'
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/ReviewConflict"
+        "413":
+          $ref: "#/components/responses/TooLarge"
+        "415":
+          $ref: "#/components/responses/BadMediaType"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "500":
+          $ref: "#/components/responses/ServerError"
   /pontos/{id}/minha-avaliacao:
     parameters:
-      - $ref: '#/components/parameters/ApiVersion'
+      - $ref: "#/components/parameters/ApiVersion"
     get:
       operationId: obterMinhaAvaliacao
       summary: Consulta a avaliação da conta para o ponto
@@ -541,32 +589,33 @@ paths:
         - name: id
           in: path
           required: true
-          schema: {type: integer, minimum: 1, maximum: 9007199254740991}
+          schema: { type: integer, minimum: 1, maximum: 9007199254740991 }
       responses:
-        '200':
+        "200":
           description: Avaliação da conta autenticada
           headers:
             Vary:
-              $ref: '#/components/headers/ApiVersionVary'
+              $ref: "#/components/headers/ApiVersionVary"
             Cache-Control:
-              schema: {type: string, const: no-store}
+              schema: { type: string, const: no-store }
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/MyReview'
-              example: {nota: 4, comentario: Atendimento fictício., status: aprovado}
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthenticated'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '429':
-          $ref: '#/components/responses/RateLimited'
-        '500':
-          $ref: '#/components/responses/ServerError'
+                $ref: "#/components/schemas/MyReview"
+              example:
+                { nota: 4, comentario: Atendimento fictício., status: aprovado }
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "500":
+          $ref: "#/components/responses/ServerError"
     patch:
       operationId: editarMinhaAvaliacao
       summary: Envia edição da própria avaliação para moderação
@@ -582,45 +631,45 @@ paths:
         - name: id
           in: path
           required: true
-          schema: {type: integer, minimum: 1, maximum: 9007199254740991}
+          schema: { type: integer, minimum: 1, maximum: 9007199254740991 }
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/ReviewUpdate'
-            example: {nota: 5, comentario: Comentário fictício atualizado.}
+              $ref: "#/components/schemas/ReviewUpdate"
+            example: { nota: 5, comentario: Comentário fictício atualizado. }
       responses:
-        '202':
+        "202":
           description: Edição recebida para moderação
           headers:
             Vary:
-              $ref: '#/components/headers/ApiVersionVary'
+              $ref: "#/components/headers/ApiVersionVary"
             Cache-Control:
-              schema: {type: string, const: no-store}
+              schema: { type: string, const: no-store }
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ReviewReceipt'
-              example: {status: pendente}
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthenticated'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '413':
-          $ref: '#/components/responses/TooLarge'
-        '415':
-          $ref: '#/components/responses/BadMediaType'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '429':
-          $ref: '#/components/responses/RateLimited'
-        '500':
-          $ref: '#/components/responses/ServerError'
+                $ref: "#/components/schemas/ReviewReceipt"
+              example: { status: pendente }
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "413":
+          $ref: "#/components/responses/TooLarge"
+        "415":
+          $ref: "#/components/responses/BadMediaType"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "500":
+          $ref: "#/components/responses/ServerError"
 components:
   securitySchemes:
     UserAccessToken:
@@ -650,8 +699,8 @@ components:
         processar a solicitação. Não é autenticação.
       schema:
         type: string
-        enum: ['1']
-        default: '1'
+        enum: ["1"]
+        default: "1"
   schemas:
     CategorySlug:
       type: string
@@ -659,13 +708,89 @@ components:
     ServiceSlug:
       type: string
       enum: [descarte_gratuito, pagamento_residuo, coleta_agendada]
+    PointDataSource:
+      type: string
+      enum: [proprietario, visitante, admin]
+      description: Origem interna atribuída pelo servidor, nunca enviada pelo cliente.
+    InternalPointProvenance:
+      type: object
+      additionalProperties: false
+      required: [origem_inicial, origem, historico_proveniencia]
+      description: >-
+        Estrutura interna, ausente das respostas públicas. Uma alteração feita
+        pela equipe muda a origem vigente para admin, sem apagar a origem inicial.
+        Somente admin pode alterar um EcoPonto com origem vigente admin. O
+        primeiro evento é criação e sua origem coincide com origem_inicial;
+        os eventos seguintes são alterações em ordem cronológica. A origem
+        vigente coincide com a do último evento. Se for admin,
+        funcionario_conta_id coincide com o do último evento; ele não é o ID
+        do EcoPonto. Essas relações
+        entre eventos são verificadas pelo servidor na mesma transação.
+      if:
+        properties:
+          origem: { const: admin }
+        required: [origem]
+      then:
+        required: [funcionario_conta_id]
+      else:
+        not:
+          required: [funcionario_conta_id]
+      properties:
+        origem_inicial:
+          $ref: "#/components/schemas/PointDataSource"
+        origem:
+          $ref: "#/components/schemas/PointDataSource"
+        funcionario_conta_id:
+          type: string
+          minLength: 1
+          maxLength: 128
+          description: ID da conta do funcionário responsável pela última alteração admin.
+        historico_proveniencia:
+          type: array
+          minItems: 1
+          prefixItems:
+            - allOf:
+                - $ref: "#/components/schemas/ProvenanceEvent"
+                - properties:
+                    acao: { const: criacao }
+          items:
+            allOf:
+              - $ref: "#/components/schemas/ProvenanceEvent"
+              - properties:
+                  acao: { const: alteracao }
+    ProvenanceEvent:
+      type: object
+      additionalProperties: false
+      required: [acao, origem, em]
+      if:
+        properties:
+          origem: { const: admin }
+        required: [origem]
+      then:
+        required: [funcionario_conta_id]
+      else:
+        not:
+          required: [funcionario_conta_id]
+      properties:
+        acao:
+          type: string
+          enum: [criacao, alteracao]
+        origem:
+          $ref: "#/components/schemas/PointDataSource"
+        funcionario_conta_id:
+          type: string
+          minLength: 1
+          maxLength: 128
+        em:
+          type: string
+          format: date-time
     Category:
       type: object
       additionalProperties: false
       required: [slug, nome]
       properties:
         slug:
-          $ref: '#/components/schemas/CategorySlug'
+          $ref: "#/components/schemas/CategorySlug"
         nome:
           type: string
           minLength: 1
@@ -675,48 +800,98 @@ components:
       required: [id, remunerado]
       properties:
         id:
-          $ref: '#/components/schemas/CategorySlug'
+          $ref: "#/components/schemas/CategorySlug"
         remunerado:
           type: boolean
           description: Indica possibilidade de compra desta categoria, sem garantir pagamento.
     DistinctCategoryIds:
       description: Cada identificador de categoria aparece no máximo uma vez, mesmo com pagamento diferente.
       allOf:
-        - contains: {properties: {id: {const: pilhas}}, required: [id]}
+        - contains: { properties: { id: { const: pilhas } }, required: [id] }
           minContains: 0
           maxContains: 1
-        - contains: {properties: {id: {const: lampadas}}, required: [id]}
+        - contains: { properties: { id: { const: lampadas } }, required: [id] }
           minContains: 0
           maxContains: 1
-        - contains: {properties: {id: {const: eletronicos}}, required: [id]}
+        - contains:
+            { properties: { id: { const: eletronicos } }, required: [id] }
           minContains: 0
           maxContains: 1
-        - contains: {properties: {id: {const: eletrodomesticos}}, required: [id]}
+        - contains:
+            { properties: { id: { const: eletrodomesticos } }, required: [id] }
           minContains: 0
           maxContains: 1
+    PaymentCategoryConsistency:
+      type: object
+      description: Pagamento por resíduo corresponde exatamente à presença de categoria remunerada.
+      if:
+        properties:
+          servicos:
+            contains: { const: pagamento_residuo }
+        required: [servicos]
+      then:
+        properties:
+          categorias:
+            contains:
+              properties:
+                remunerado: { const: true }
+              required: [remunerado]
+      else:
+        properties:
+          categorias:
+            not:
+              contains:
+                properties:
+                  remunerado: { const: true }
+                required: [remunerado]
     PublicPoint:
       type: object
       additionalProperties: false
+      description: >-
+        Dados públicos aprovados. Origem dos dados, histórico e ID de
+        funcionário permanecem internos e nunca aparecem nesta resposta.
+      allOf:
+        - $ref: "#/components/schemas/PaymentCategoryConsistency"
       if:
         properties:
-          premium: {const: true}
+          premium: { const: true }
         required: [premium]
       then:
         properties:
-          negocio_verificado: {const: true}
-      required: [id, nome, icone, tipo, servicos, endereco, categorias, premium, verificado, negocio_verificado, imagem, latitude, longitude, telefone, email, site, horario, detalhes_residuos]
+          negocio_verificado: { const: true }
+      required:
+        [
+          id,
+          nome,
+          icone,
+          tipo,
+          servicos,
+          endereco,
+          categorias,
+          premium,
+          verificado,
+          negocio_verificado,
+          imagem,
+          latitude,
+          longitude,
+          telefone,
+          site,
+          horario,
+          detalhes_residuos,
+        ]
       oneOf:
         - properties:
-            latitude: {type: number}
-            longitude: {type: number}
+            latitude: { type: number }
+            longitude: { type: number }
         - properties:
-            latitude: {type: 'null'}
-            longitude: {type: 'null'}
+            latitude: { type: "null" }
+            longitude: { type: "null" }
       properties:
         id:
           type: integer
           minimum: 1
           maximum: 9007199254740991
+          description: Identificador persistente do EcoPonto, distinto do ID da conta do funcionário.
         nome:
           type: string
           minLength: 1
@@ -735,7 +910,7 @@ components:
           maxItems: 3
           uniqueItems: true
           items:
-            $ref: '#/components/schemas/ServiceSlug'
+            $ref: "#/components/schemas/ServiceSlug"
         endereco:
           type: string
           minLength: 1
@@ -744,16 +919,16 @@ components:
         data_abertura:
           type: string
           format: date
-          description: Data de abertura do negócio, quando informada pelo responsável; ausente em sugestões de visitantes sem essa informação. Nunca pode ser futura.
+          description: Data conhecida de abertura do negócio, independentemente da origem dos dados; ausente quando desconhecida. Nunca pode ser futura.
         categorias:
           type: array
           minItems: 1
           uniqueItems: true
           allOf:
-            - $ref: '#/components/schemas/DistinctCategoryIds'
+            - $ref: "#/components/schemas/DistinctCategoryIds"
           description: O servidor garante IDs de categoria distintos por ponto.
           items:
-            $ref: '#/components/schemas/PointCategory'
+            $ref: "#/components/schemas/PointCategory"
         premium:
           type: boolean
           readOnly: true
@@ -767,22 +942,22 @@ components:
           readOnly: true
           description: Identidade do negócio verificada após documentação do responsável; falso para sugestão de visitante ainda não comprovada.
         imagem:
-          type: [string, 'null']
+          type: [string, "null"]
           readOnly: true
           maxLength: 2048
           format: uri
           pattern: '^https://[^/@?#\s]+(?:[/?#][^\u0000-\u001F\u007F-\u009F]*)?(?![\s\S])'
           description: Imagem aprovada e hospedada em origem confiável; nula quando ausente.
         latitude:
-          type: [number, 'null']
+          type: [number, "null"]
           minimum: -90
           maximum: 90
         longitude:
-          type: [number, 'null']
+          type: [number, "null"]
           minimum: -180
           maximum: 180
         telefone:
-          type: [string, 'null']
+          type: [string, "null"]
           maxLength: 30
           pattern: '^[^\u0000-\u001F\u007F-\u009F]*(?![\s\S])'
         email:
@@ -790,21 +965,22 @@ components:
           minLength: 3
           maxLength: 254
           format: email
+          description: E-mail público de contato, omitido quando indisponível.
         site:
-          type: [string, 'null']
+          type: [string, "null"]
           maxLength: 2048
           format: uri
           pattern: '^https://[^/@?#\s]+(?:[/?#][^\u0000-\u001F\u007F-\u009F]*)?(?![\s\S])'
         horario:
-          type: [string, 'null']
+          type: [string, "null"]
           maxLength: 200
           pattern: '^[^\u0000-\u001F\u007F-\u009F]*(?![\s\S])'
         detalhes_residuos:
-          type: [string, 'null']
+          type: [string, "null"]
           maxLength: 300
           pattern: '^[^\u0000-\u001F\u007F-\u009F]*(?![\s\S])'
         avaliacao:
-          $ref: '#/components/schemas/RatingSummary'
+          $ref: "#/components/schemas/RatingSummary"
           readOnly: true
           description: >-
             Resumo somente de leitura, calculado de avaliações de contas
@@ -817,7 +993,7 @@ components:
       required: [media, total]
       properties:
         media:
-          type: [number, 'null']
+          type: [number, "null"]
           minimum: 1
           maximum: 5
           description: Média calculada pelo servidor, de 1 a 5 quando total é positivo.
@@ -828,11 +1004,11 @@ components:
           description: Quantidade de avaliações consideradas na média.
       oneOf:
         - properties:
-            media: {type: 'null'}
-            total: {const: 0}
+            media: { type: "null" }
+            total: { const: 0 }
         - properties:
-            media: {type: number, minimum: 1, maximum: 5}
-            total: {type: integer, minimum: 1}
+            media: { type: number, minimum: 1, maximum: 5 }
+            total: { type: integer, minimum: 1 }
     PublicReview:
       type: object
       additionalProperties: false
@@ -847,7 +1023,7 @@ components:
           minimum: 1
           maximum: 5
         comentario:
-          type: [string, 'null']
+          type: [string, "null"]
           minLength: 1
           maxLength: 1000
           pattern: '^(?=.*\S)[^\u0000-\u001F\u007F-\u009F]*(?![\s\S])'
@@ -860,11 +1036,10 @@ components:
         itens:
           type: array
           items:
-            $ref: '#/components/schemas/PublicReview'
+            $ref: "#/components/schemas/PublicReview"
         pagina:
           type: integer
           minimum: 1
-          maximum: 100
         tamanho:
           type: integer
           minimum: 1
@@ -900,7 +1075,7 @@ components:
           minimum: 1
           maximum: 5
         comentario:
-          type: [string, 'null']
+          type: [string, "null"]
           minLength: 1
           maxLength: 1000
           pattern: '^(?=.*\S)[^\u0000-\u001F\u007F-\u009F]*(?![\s\S])'
@@ -915,7 +1090,7 @@ components:
           minimum: 1
           maximum: 5
         comentario:
-          type: [string, 'null']
+          type: [string, "null"]
           minLength: 1
           maxLength: 1000
           pattern: '^(?=.*\S)[^\u0000-\u001F\u007F-\u009F]*(?![\s\S])'
@@ -938,11 +1113,10 @@ components:
         itens:
           type: array
           items:
-            $ref: '#/components/schemas/PublicPoint'
+            $ref: "#/components/schemas/PublicPoint"
         pagina:
           type: integer
           minimum: 1
-          maximum: 100
         tamanho:
           type: integer
           minimum: 1
@@ -953,13 +1127,34 @@ components:
     PointSubmission:
       type: object
       additionalProperties: false
-      required: [perfil_cadastrante, nome, tipo, servicos, endereco, categorias, telefone, email, horario, detalhes_residuos, confirmacao_publicacao]
+      allOf:
+        - $ref: "#/components/schemas/PaymentCategoryConsistency"
+      required:
+        [
+          perfil_cadastrante,
+          nome,
+          tipo,
+          servicos,
+          endereco,
+          categorias,
+          telefone,
+          horario,
+          detalhes_residuos,
+          confirmacao_publicacao,
+        ]
       if:
         properties:
-          perfil_cadastrante: {const: proprietario}
+          perfil_cadastrante: { const: proprietario }
         required: [perfil_cadastrante]
       then:
-        required: [cnpj, razao_social, responsavel_negocio, endereco_juridico, data_abertura]
+        required:
+          [
+            cnpj,
+            razao_social,
+            responsavel_negocio,
+            endereco_juridico,
+            data_abertura,
+          ]
       else:
         not:
           anyOf:
@@ -971,7 +1166,9 @@ components:
         perfil_cadastrante:
           type: string
           enum: [proprietario, visitante]
-          description: Relação da pessoa que envia o cadastro com o EcoPonto; não altera o significado dos campos públicos abaixo.
+          description: >-
+            Relação declarada da pessoa com o EcoPonto; não autoriza origem
+            admin nem alteração administrativa.
         nome:
           type: string
           minLength: 2
@@ -988,7 +1185,7 @@ components:
           maxItems: 3
           uniqueItems: true
           items:
-            $ref: '#/components/schemas/ServiceSlug'
+            $ref: "#/components/schemas/ServiceSlug"
           description: Serviços oferecidos pelo EcoPonto; pagamento por resíduo exige ao menos uma categoria remunerada.
         endereco:
           type: string
@@ -1006,14 +1203,14 @@ components:
           maxItems: 4
           uniqueItems: true
           allOf:
-            - $ref: '#/components/schemas/DistinctCategoryIds'
+            - $ref: "#/components/schemas/DistinctCategoryIds"
           description: IDs distintos; o pagamento é informado separadamente para cada categoria.
           items:
-            $ref: '#/components/schemas/PointCategory'
+            $ref: "#/components/schemas/PointCategory"
         cnpj:
           type: string
-          pattern: '^[0-9]{14}$'
-          description: CNPJ privado, somente dígitos; validar dígitos verificadores no servidor.
+          pattern: "^[A-Z0-9]{12}[0-9]{2}$"
+          description: CNPJ privado normalizado, sem pontuação e em maiúsculas. Aceita formato numérico ou alfanumérico; validar dígitos verificadores no servidor.
         razao_social:
           type: string
           minLength: 2
@@ -1025,7 +1222,7 @@ components:
           minLength: 2
           maxLength: 120
           pattern: '^[^\u0000-\u001F\u007F-\u009F]*(?![\s\S])'
-          description: Nome privado da pessoa responsável legalmente pelo cadastro.
+          description: Nome privado da pessoa responsável legalmente pelo CNPJ.
         endereco_juridico:
           type: string
           minLength: 5
@@ -1043,7 +1240,7 @@ components:
           minLength: 3
           maxLength: 254
           format: email
-          description: E-mail público de contato do EcoPonto.
+          description: E-mail público opcional de contato do EcoPonto; omitir quando indisponível.
         google_maps_url:
           type: string
           maxLength: 2048
@@ -1103,7 +1300,21 @@ components:
           properties:
             codigo:
               type: string
-              enum: [requisicao_invalida, versao_nao_aceita, tipo_nao_aceito, corpo_muito_grande, validacao, duplicado, avaliacao_existente, autenticacao_necessaria, acesso_negado, limite_excedido, nao_encontrado, erro_interno]
+              enum:
+                [
+                  requisicao_invalida,
+                  versao_nao_aceita,
+                  tipo_nao_aceito,
+                  corpo_muito_grande,
+                  validacao,
+                  duplicado,
+                  avaliacao_existente,
+                  autenticacao_necessaria,
+                  acesso_negado,
+                  limite_excedido,
+                  nao_encontrado,
+                  erro_interno,
+                ]
             mensagem:
               type: string
               maxLength: 200
@@ -1111,7 +1322,34 @@ components:
             campos:
               type: object
               propertyNames:
-                enum: [perfil_cadastrante, nome, tipo, servicos, endereco, data_abertura, categorias, cnpj, comprovante_cnpj, razao_social, responsavel_negocio, endereco_juridico, identidade_responsavel, foto, imagem_url, google_maps_url, telefone, email, site, horario, remunerado, detalhes_residuos, confirmacao_publicacao, nota, comentario]
+                enum:
+                  [
+                    perfil_cadastrante,
+                    nome,
+                    tipo,
+                    servicos,
+                    endereco,
+                    data_abertura,
+                    categorias,
+                    cnpj,
+                    comprovante_cnpj,
+                    razao_social,
+                    responsavel_negocio,
+                    endereco_juridico,
+                    identidade_responsavel,
+                    foto,
+                    imagem_url,
+                    google_maps_url,
+                    telefone,
+                    email,
+                    site,
+                    horario,
+                    remunerado,
+                    detalhes_residuos,
+                    confirmacao_publicacao,
+                    nota,
+                    comentario,
+                  ]
               additionalProperties:
                 type: string
                 maxLength: 200
@@ -1121,85 +1359,101 @@ components:
       description: Parâmetro, JSON ou versão da API inválidos
       headers:
         Vary:
-          $ref: '#/components/headers/ApiVersionVary'
+          $ref: "#/components/headers/ApiVersionVary"
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/ApiError'
+            $ref: "#/components/schemas/ApiError"
           examples:
             requisicao:
               value:
-                erro: {codigo: requisicao_invalida, mensagem: Requisição inválida.}
+                erro:
+                  {
+                    codigo: requisicao_invalida,
+                    mensagem: Requisição inválida.,
+                  }
             versao:
               value:
-                erro: {codigo: versao_nao_aceita, mensagem: Versão da API não aceita.}
+                erro:
+                  {
+                    codigo: versao_nao_aceita,
+                    mensagem: Versão da API não aceita.,
+                  }
     BadMediaType:
       description: Tipo de conteúdo não aceito
       headers:
         Vary:
-          $ref: '#/components/headers/ApiVersionVary'
+          $ref: "#/components/headers/ApiVersionVary"
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/ApiError'
+            $ref: "#/components/schemas/ApiError"
           example:
-            erro: {codigo: tipo_nao_aceito, mensagem: Tipo de conteúdo não aceito.}
+            erro:
+              {
+                codigo: tipo_nao_aceito,
+                mensagem: Tipo de conteúdo não aceito.,
+              }
     TooLarge:
       description: Corpo acima do limite indicado pela rota
       headers:
         Vary:
-          $ref: '#/components/headers/ApiVersionVary'
+          $ref: "#/components/headers/ApiVersionVary"
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/ApiError'
+            $ref: "#/components/schemas/ApiError"
           example:
-            erro: {codigo: corpo_muito_grande, mensagem: Envio muito grande.}
+            erro: { codigo: corpo_muito_grande, mensagem: Envio muito grande. }
     ValidationError:
       description: Campos inválidos
       headers:
         Vary:
-          $ref: '#/components/headers/ApiVersionVary'
+          $ref: "#/components/headers/ApiVersionVary"
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/ApiError'
+            $ref: "#/components/schemas/ApiError"
           example:
             erro:
               codigo: validacao
               mensagem: Verifique os dados informados.
-              campos: {nome: Informe um nome válido.}
+              campos: { nome: Informe um nome válido. }
     Conflict:
       description: Ponto já aprovado com mesmo nome e endereço
       headers:
         Vary:
-          $ref: '#/components/headers/ApiVersionVary'
+          $ref: "#/components/headers/ApiVersionVary"
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/ApiError'
+            $ref: "#/components/schemas/ApiError"
           example:
-            erro: {codigo: duplicado, mensagem: Esse ponto já foi enviado.}
+            erro: { codigo: duplicado, mensagem: Esse ponto já foi enviado. }
     ReviewConflict:
       description: A conta já tem avaliação pendente ou publicada para o ponto
       headers:
         Vary:
-          $ref: '#/components/headers/ApiVersionVary'
+          $ref: "#/components/headers/ApiVersionVary"
         Cache-Control:
-          schema: {type: string, const: no-store}
+          schema: { type: string, const: no-store }
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/ApiError'
+            $ref: "#/components/schemas/ApiError"
           example:
-            erro: {codigo: avaliacao_existente, mensagem: Você já avaliou este ponto.}
+            erro:
+              {
+                codigo: avaliacao_existente,
+                mensagem: Você já avaliou este ponto.,
+              }
     Unauthenticated:
       description: Token de acesso ausente ou inválido
       headers:
         Vary:
-          $ref: '#/components/headers/ApiVersionVary'
+          $ref: "#/components/headers/ApiVersionVary"
         Cache-Control:
-          schema: {type: string, const: no-store}
+          schema: { type: string, const: no-store }
         WWW-Authenticate:
           schema:
             type: string
@@ -1207,27 +1461,35 @@ components:
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/ApiError'
+            $ref: "#/components/schemas/ApiError"
           example:
-            erro: {codigo: autenticacao_necessaria, mensagem: Entre na sua conta para avaliar.}
+            erro:
+              {
+                codigo: autenticacao_necessaria,
+                mensagem: Entre na sua conta para avaliar.,
+              }
     Forbidden:
       description: Conta autenticada sem permissão para avaliar
       headers:
         Vary:
-          $ref: '#/components/headers/ApiVersionVary'
+          $ref: "#/components/headers/ApiVersionVary"
         Cache-Control:
-          schema: {type: string, const: no-store}
+          schema: { type: string, const: no-store }
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/ApiError'
+            $ref: "#/components/schemas/ApiError"
           example:
-            erro: {codigo: acesso_negado, mensagem: Esta conta não pode avaliar agora.}
+            erro:
+              {
+                codigo: acesso_negado,
+                mensagem: Esta conta não pode avaliar agora.,
+              }
     RateLimited:
       description: Limite de requisições excedido
       headers:
         Vary:
-          $ref: '#/components/headers/ApiVersionVary'
+          $ref: "#/components/headers/ApiVersionVary"
         Retry-After:
           description: Segundos mínimos antes de tentar novamente.
           schema:
@@ -1236,28 +1498,33 @@ components:
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/ApiError'
+            $ref: "#/components/schemas/ApiError"
           example:
-            erro: {codigo: limite_excedido, mensagem: Tente novamente mais tarde.}
+            erro:
+              { codigo: limite_excedido, mensagem: Tente novamente mais tarde. }
     NotFound:
       description: Ponto não encontrado ou não publicado
       headers:
         Vary:
-          $ref: '#/components/headers/ApiVersionVary'
+          $ref: "#/components/headers/ApiVersionVary"
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/ApiError'
+            $ref: "#/components/schemas/ApiError"
           example:
-            erro: {codigo: nao_encontrado, mensagem: Ponto não encontrado.}
+            erro: { codigo: nao_encontrado, mensagem: Ponto não encontrado. }
     ServerError:
       description: Falha interna sem detalhes sensíveis
       headers:
         Vary:
-          $ref: '#/components/headers/ApiVersionVary'
+          $ref: "#/components/headers/ApiVersionVary"
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/ApiError'
+            $ref: "#/components/schemas/ApiError"
           example:
-            erro: {codigo: erro_interno, mensagem: Serviço temporariamente indisponível.}
+            erro:
+              {
+                codigo: erro_interno,
+                mensagem: Serviço temporariamente indisponível.,
+              }

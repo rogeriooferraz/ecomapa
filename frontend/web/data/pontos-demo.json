@@ -34,11 +34,7 @@
         }
       ],
       "detalhes_residuos": "Recebemos equipamentos eletrônicos e eletrodomésticos. A compra depende de avaliação do tipo, peso e estado de conservação. Entre em contato antes de transportar itens grandes; não há garantia de pagamento.",
-      "servicos": [
-        "descarte_gratuito",
-        "pagamento_residuo",
-        "coleta_agendada"
-      ],
+      "servicos": ["descarte_gratuito", "pagamento_residuo", "coleta_agendada"],
       "email": "contato201@example.invalid",
       "negocio_verificado": true
     },
@@ -76,9 +72,7 @@
         }
       ],
       "detalhes_residuos": "Recebimento gratuito de pequenas quantidades. Lâmpadas devem estar intactas e embaladas. Consulte o limite de volume antes da visita.",
-      "servicos": [
-        "descarte_gratuito"
-      ],
+      "servicos": ["descarte_gratuito"],
       "email": "contato202@example.invalid",
       "negocio_verificado": true
     },
@@ -112,10 +106,7 @@
         }
       ],
       "detalhes_residuos": "Compra de placas e componentes selecionados, sujeita a avaliação presencial. Consulte os critérios de peso, tipo e estado de conservação antes de levar o material.",
-      "servicos": [
-        "pagamento_residuo",
-        "coleta_agendada"
-      ],
+      "servicos": ["pagamento_residuo", "coleta_agendada"],
       "email": "contato203@example.invalid",
       "negocio_verificado": true
     },
@@ -149,10 +140,7 @@
         }
       ],
       "detalhes_residuos": "Compra de pilhas selecionadas conforme peso e estado. Lâmpadas intactas são recebidas sem remuneração. Confirme as condições antes da visita.",
-      "servicos": [
-        "descarte_gratuito",
-        "pagamento_residuo"
-      ],
+      "servicos": ["descarte_gratuito", "pagamento_residuo"],
       "email": "contato204@example.invalid",
       "negocio_verificado": false
     },
@@ -182,10 +170,7 @@
         }
       ],
       "detalhes_residuos": "Localização e condições de entrega ainda não informadas nesta demonstração.",
-      "servicos": [
-        "descarte_gratuito",
-        "coleta_agendada"
-      ],
+      "servicos": ["descarte_gratuito", "coleta_agendada"],
       "email": "contato205@example.invalid",
       "negocio_verificado": true
     },
@@ -216,9 +201,7 @@
         }
       ],
       "detalhes_residuos": "Recebemos lâmpadas intactas. Entre em contato para confirmar as condições de entrega.",
-      "servicos": [
-        "descarte_gratuito"
-      ]
+      "servicos": ["descarte_gratuito"]
     }
   ],
   "pagina": 1,

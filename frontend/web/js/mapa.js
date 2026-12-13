@@ -66,7 +66,8 @@ function linkSeguro(valor, texto) {
       url.protocol !== "https:" ||
       !url.hostname ||
       url.username ||
-      url.password
+      url.password ||
+      url.hostname.endsWith(".invalid")
     )
       return null;
     const link = elemento("a", "", texto || url.hostname);
@@ -87,6 +88,7 @@ function linkTelefone(valor) {
   if (typeof valor !== "string") return null;
   const digitos = valor.replace(/\D/g, "");
   if (digitos.length < 8 || digitos.length > 15) return null;
+  if (digitos.slice(2, 6) === "0000") return null;
   const link = elemento("a", "", valor);
   link.href = "tel:" + digitos;
   return link;
@@ -288,7 +290,9 @@ function informacoes(ponto, comLinks) {
 }
 
 function linkEmail(valor) {
-  if (typeof valor !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(valor)) return null;
+  if (typeof valor !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(valor) ||
+      valor.toLowerCase().endsWith(".invalid"))
+    return null;
   const link = elemento("a", "", valor);
   link.href = "mailto:" + encodeURIComponent(valor).replace("%40", "@");
   return link;
@@ -330,10 +334,7 @@ function criarPopup(ponto) {
     "aria-label",
     "Mais informações sobre " + ponto.nome + " na lista",
   );
-  abrir.append(
-    cabecalhoPonto(ponto, true),
-    estrelas(ponto),
-  );
+  abrir.append(cabecalhoPonto(ponto, true), estrelas(ponto));
   const tempoAtuacao = modelo.tempoDeAtuacao(ponto.data_abertura);
   if (tempoAtuacao) {
     const linhaTempo = linhaInfo("bi-calendar-check", tempoAtuacao);
@@ -423,7 +424,9 @@ function pontosFiltrados() {
 }
 
 function selecionados(nome) {
-  return [...document.querySelectorAll(`input[name="${nome}"]:checked`)].map((input) => input.value);
+  return [...document.querySelectorAll(`input[name="${nome}"]:checked`)].map(
+    (input) => input.value,
+  );
 }
 
 function renderizarLista() {
@@ -597,11 +600,7 @@ function renderizarDetalhes(ponto) {
   corpo.append(
     elemento("h3", "", "Materiais aceitos"),
     categorias(ponto),
-    elemento(
-      "h3",
-      "",
-      "Informações adicionais",
-    ),
+    elemento("h3", "", "Informações adicionais"),
   );
   corpo.append(
     elemento(
@@ -671,9 +670,7 @@ function renderizarAvaliacoes(ponto) {
     ),
   );
   const resumoTexto = elemento("div");
-  resumoTexto.append(
-    estrelas(ponto),
-  );
+  resumoTexto.append(estrelas(ponto));
   resumo.append(resumoTexto);
   corpo.append(resumo);
   if (!usuarioDemo) {
@@ -691,9 +688,9 @@ function renderizarAvaliacoes(ponto) {
         renderizarAvaliacoes(ponto);
       }),
     );
-  const acesso = elemento("button", "account-link", "Entrar ou criar conta");
-  acesso.type = "button";
-  acesso.dataset.accountMode = "login";
+    const acesso = elemento("button", "account-link", "Entrar ou criar conta");
+    acesso.type = "button";
+    acesso.dataset.accountMode = "login";
     aviso.append(acesso);
     corpo.append(aviso);
   } else {
@@ -839,20 +836,30 @@ function renderizar(gerenciarFoco, restaurarScroll = false) {
       : nome !== vista;
   $("filtros").hidden = !explorando;
   $("busca").value = estado.busca || "";
-  for (const input of document.querySelectorAll('input[name="categoria-filtro"]'))
-    input.checked = Array.isArray(estado.categorias) && estado.categorias.includes(input.value);
+  for (const input of document.querySelectorAll(
+    'input[name="categoria-filtro"]',
+  ))
+    input.checked =
+      Array.isArray(estado.categorias) &&
+      estado.categorias.includes(input.value);
   for (const input of document.querySelectorAll('input[name="tipo-filtro"]'))
-    input.checked = Array.isArray(estado.tipos) && estado.tipos.includes(input.value);
+    input.checked =
+      Array.isArray(estado.tipos) && estado.tipos.includes(input.value);
   for (const input of document.querySelectorAll('input[name="servico-filtro"]'))
-    input.checked = Array.isArray(estado.servicos) && estado.servicos.includes(input.value);
+    input.checked =
+      Array.isArray(estado.servicos) && estado.servicos.includes(input.value);
   $("filtro-melhores-parceiros").checked = Boolean(estado.melhoresParceiros);
-  $("filtro-negocios-verificados").checked = Boolean(estado.negociosVerificados);
+  $("filtro-negocios-verificados").checked = Boolean(
+    estado.negociosVerificados,
+  );
   $("ordenacao").value = estado.ordenacao || "distance";
   const quantidade = pontosFiltrados().length;
   $("pontos-contador").textContent = $("busca").value.trim()
     ? quantidade === 0
       ? "Nenhum EcoPonto encontrado"
-      : quantidade + " " + (quantidade === 1 ? "EcoPonto encontrado" : "EcoPontos encontrados")
+      : quantidade +
+        " " +
+        (quantidade === 1 ? "EcoPonto encontrado" : "EcoPontos encontrados")
     : "Busque EcoPontos e refine com os filtros";
   if (explorando && mapa)
     requestAnimationFrame(() => {
@@ -961,7 +968,9 @@ for (const id of ["busca"]) {
     renderizar(false);
   });
 }
-for (const input of document.querySelectorAll('input[name="tipo-filtro"], input[name="servico-filtro"], input[name="categoria-filtro"], #filtro-melhores-parceiros, #filtro-negocios-verificados')) {
+for (const input of document.querySelectorAll(
+  'input[name="tipo-filtro"], input[name="servico-filtro"], input[name="categoria-filtro"], #filtro-melhores-parceiros, #filtro-negocios-verificados',
+)) {
   input.addEventListener("change", () => {
     if (mapa && estado.popupOpen) mapa.closePopup();
     estado.id = null;
@@ -985,11 +994,27 @@ window.addEventListener("popstate", (evento) => {
 async function carregarDadosDemo() {
   let dadosCarregados = false;
   try {
-    const resposta = await fetch("data/pontos-demo.json");
-    if (!resposta.ok) throw new Error("Pontos fictícios indisponíveis");
-    const pagina = await resposta.json();
-    if (!Array.isArray(pagina.itens))
+    const respostaAdmin = await fetch("data/ecopoints.json");
+    if (!respostaAdmin.ok) throw new Error("EcoPontos indisponíveis");
+    const paginaAdmin = await respostaAdmin.json();
+    if (!Array.isArray(paginaAdmin.itens) ||
+        typeof paginaAdmin.incluir_pontos_demo !== "boolean")
       throw new Error("Página de pontos inválida");
+    let pagina = { itens: [] };
+    if (paginaAdmin.incluir_pontos_demo) {
+      const resposta = await fetch("data/pontos-demo.json");
+      if (!resposta.ok) throw new Error("Pontos fictícios indisponíveis");
+      pagina = await resposta.json();
+      if (!Array.isArray(pagina.itens)) throw new Error("Página de pontos inválida");
+    }
+    // O ID do arquivo identifica o EcoPonto; a origem não aparece no cartão.
+    if (paginaAdmin.itens.some((ponto) =>
+      !Number.isSafeInteger(ponto.id) || ponto.id < 1 || ponto.origem !== "admin"))
+      throw new Error("EcoPonto offline sem ID válido");
+    const pontosAdmin = paginaAdmin.itens.map(({ origem, ...ponto }) => ponto);
+    const itens = [...pagina.itens, ...pontosAdmin];
+    if (new Set(itens.map((ponto) => ponto.id)).size !== itens.length)
+      throw new Error("IDs fictícios duplicados");
     const paginas = await Promise.all(
       pagina.itens.map(async (ponto) => {
         const respostaAvaliacoes = await fetch(
@@ -1000,9 +1025,12 @@ async function carregarDadosDemo() {
         return [ponto.id, await respostaAvaliacoes.json()];
       }),
     );
-    pontos = pagina.itens;
+    pontos = itens;
     porId = new Map(pontos.map((ponto) => [ponto.id, ponto]));
-    avaliacoesDemo = new Map(paginas);
+    avaliacoesDemo = new Map([
+      ...paginas,
+      ...pontosAdmin.map((ponto) => [ponto.id, { itens: [], total: 0 }]),
+    ]);
     dadosCarregados = true;
     $("dados-estado").textContent = "";
   } catch {

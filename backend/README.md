@@ -47,9 +47,11 @@ exigirem uma versão futura não devem depender desse padrão.
 `GET /pontos/{id}` retorna apenas um ponto aprovado. Os filtros `categoria`,
 `tipo` e `servico` são opcionais e podem ser combinados. Serviços repetidos
 incluem pontos que oferecem qualquer um dos serviços escolhidos.
-A lista é ordenada por `id` crescente; a
-paginação começa em 1, aceita páginas até 100, usa 20 itens por padrão e
-aceita até 50 itens por página. `total` conta todos os aprovados que atendem
+A lista é ordenada por `id` crescente por padrão. O parâmetro `ordenar_por`
+permite nome, distância, avaliação, número de avaliações e tempo de atuação;
+distância exige as duas coordenadas de origem. A ordenação ocorre antes da
+paginação. A paginação começa em 1, sem limite fixo de página, usa 20 itens
+por padrão e aceita até 50 itens por página. `total` conta todos os aprovados que atendem
 ao filtro antes da paginação. IDs públicos são inteiros positivos limitados
 ao intervalo seguro do JavaScript. Um ID pendente ou rejeitado é
 indistinguível de um ID inexistente pela API pública.
@@ -70,11 +72,11 @@ para que os clientes calculem o tempo de atuação; sem ela, omitem esse dado.
 O servidor deve rejeitar datas futuras. O cadastro usa
 `multipart/form-data`: a parte `dados` contém o JSON de `PointSubmission`,
 `perfil_cadastrante` distingue responsável pelo negócio de visitante. Visitantes
-enviam os dados públicos, inclusive telefone, e-mail, horário e informações
+enviam os dados públicos, inclusive telefone, horário e informações
 adicionais, sem documentos legais; o negócio permanece não verificado até
 análise da documentação do responsável. A URL do Google Maps é opcional.
-Nome, endereço, tipo, serviços, telefone ou celular, e-mail, site e horário
-descrevem o EcoPonto, não a pessoa que o indica. O endereço legal e os demais
+Nome, endereço, tipo, serviços, telefone ou celular e horário descrevem o
+EcoPonto, não a pessoa que o indica. E-mail e site são opcionais. O endereço legal e os demais
 dados privados identificam o negócio apenas quando o responsável envia o cadastro.
 `comprovante_cnpj` contém, quando exigido do responsável, um arquivo privado PDF, JPG ou PNG de até 1 MB,
 `identidade_responsavel` contém um PDF privado de CPF, RG ou CNH com até
@@ -100,6 +102,33 @@ aprovada. O fluxo autenticado para documentação e verificação precisa ser
 definido antes da implementação do backend.
 Esses atributos são controlados pelo servidor e não entram no cadastro
 anônimo. Campos de contato são publicados somente após aprovação explícita.
+
+## Origem dos dados do EcoPonto
+
+O backend atribui `origem` ao conteúdo vigente: `proprietario` para
+envio do responsável, `visitante` para indicação de visitante e `admin`
+para criação ou alteração feita pela equipe. `perfil_cadastrante` no formulário
+público identifica a relação declarada pela pessoa com o EcoPonto; ele não
+autoriza a origem `admin`. O cliente não envia `origem` nem
+`funcionario_conta_id`. A identidade do funcionário vem da sessão individual
+autenticada e autorizada; contas compartilhadas não servem para atribuição.
+
+O cadastro administrativo usa as exigências de dados públicos de uma indicação
+de visitante, sem CNPJ nem documentos legais. Ele começa `pendente` e com
+`negocio_verificado: false`; ser incluído pela equipe não concede aprovação,
+verificação ou assinatura. Cada criação ou alteração da equipe registra o ID
+da conta do funcionário, o instante UTC e a origem em histórico imutável.
+Uma alteração da equipe torna a origem vigente `admin`, preservando a origem
+inicial. Depois disso, somente um administrador autenticado pode alterar os
+dados do EcoPonto; a reivindicação por responsável exigirá um fluxo próprio
+de comprovação e transferência. O comando administrativo restrito será
+definido com a moderação; esta revisão não adiciona uma rota HTTP para ele.
+
+Origem, histórico e ID de funcionário permanecem fora das respostas da API
+`GET /pontos` e `GET /pontos/{id}`. A base offline demonstrativa
+`ecopoints.json` é uma exceção: contém `origem: "admin"` e sua cópia estática
+na web pode ser lida diretamente. Os frontends retiram `origem` dos objetos
+exibidos. Histórico e ID de funcionário nunca entram nesses arquivos públicos.
 
 `PublicPoint.avaliacao` é um resumo opcional e somente de leitura. Quando
 presente, `media` é uma média calculada pelo servidor entre 1 e 5, e `total`
@@ -150,7 +179,7 @@ conta. Texto de usuário é não confiável: validar, moderar e renderizar como
 texto, sem inserir HTML. As rotas de avaliação não estão implementadas nem
 implantadas nesta revisão estática.
 
-`POST /pontos` recebe nome e endereço do EcoPonto, CNPJ de 14 dígitos,
+`POST /pontos` recebe nome e endereço do EcoPonto, CNPJ normalizado de 14 caracteres (numérico ou alfanumérico, sem pontuação),
 razão social, nome do responsável legal, endereço legal, comprovante do CNPJ,
 documentos, pelo menos uma
 categoria com sua indicação de remuneração e

@@ -1,0 +1,83 @@
+{
+  "itens": [
+    {
+      "id": 1,
+      "nome": "Aurora Circular Eletrônicos",
+      "data_abertura": "2018-07-12",
+      "icone": "eletronicos",
+      "tipo": "privado",
+      "premium": false,
+      "verificado": false,
+      "negocio_verificado": false,
+      "endereco": "Rua Horizonte Verde, 128 · Centro, Diadema, SP",
+      "latitude": -23.6924,
+      "longitude": -46.6187,
+      "horario": "Seg–Sex, 8h30–18h; sáb, 9h–13h",
+      "telefone": "(11) 0000-0712",
+      "email": "contato@auroracircular.example.invalid",
+      "site": "https://auroracircular.example.invalid",
+      "imagem": null,
+      "avaliacao": {
+        "media": null,
+        "total": 0
+      },
+      "categorias": [
+        {
+          "id": "eletronicos",
+          "remunerado": true
+        },
+        {
+          "id": "pilhas",
+          "remunerado": false
+        }
+      ],
+      "detalhes_residuos": "Recebe celulares, computadores, periféricos e pilhas. O pagamento por eletrônicos depende de avaliação do material, peso e estado de conservação. Consulte a equipe antes de levar grandes volumes.",
+      "servicos": [
+        "descarte_gratuito",
+        "pagamento_residuo"
+      ],
+      "origem": "admin"
+    },
+    {
+      "id": 2,
+      "nome": "Estação Reuso Diadema",
+      "data_abertura": "2022-03-21",
+      "icone": "reciclagem",
+      "tipo": "publico",
+      "premium": false,
+      "verificado": false,
+      "negocio_verificado": false,
+      "endereco": "Avenida Caminho das Árvores, 245 · Diadema, SP",
+      "latitude": -23.6953,
+      "longitude": -46.6302,
+      "horario": "Seg–Sáb, 8h–16h",
+      "telefone": "(11) 0000-0321",
+      "site": "https://estacaoreuso.example.invalid",
+      "imagem": null,
+      "avaliacao": {
+        "media": null,
+        "total": 0
+      },
+      "categorias": [
+        {
+          "id": "lampadas",
+          "remunerado": false
+        },
+        {
+          "id": "eletrodomesticos",
+          "remunerado": false
+        }
+      ],
+      "detalhes_residuos": "Recebe lâmpadas intactas e pequenos eletrodomésticos sem custo. Para volumes maiores, consulte a disponibilidade de coleta agendada antes da entrega.",
+      "servicos": [
+        "descarte_gratuito",
+        "coleta_agendada"
+      ],
+      "origem": "admin"
+    }
+  ],
+  "pagina": 1,
+  "tamanho": 20,
+  "total": 2,
+  "incluir_pontos_demo": true
+}
